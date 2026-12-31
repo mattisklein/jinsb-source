@@ -14,7 +14,9 @@ function ui(kind, fields = {}) {
     respondsToSelector_: name => name in fields,
     call: (name, ...args) => typeof fields[name] === 'function' ? fields[name](...args) : fields[name],
     isEqual_: other => other === obj,
-    initWithFrame_: () => obj, layer: () => obj,
+    initWithFrame_: frame => { fields.frame=frame; return obj }, layer: () => obj,
+    contentView: () => obj,
+    addAnimation_forKey_(value, key) { (fields.animations ||= []).push(key) },
     initWithTarget_action_(target, action) { Object.assign(obj, { target, action }); return obj },
     addTarget_action_forControlEvents_(target, action, events) { Object.assign(obj, { target, action, events }) },
     addSubview_(child) { children.push(child); child.parent = obj },
@@ -41,10 +43,14 @@ function ui(kind, fields = {}) {
   return obj
 }
 
-function setup({ folder = false, metadata = {} } = {}) {
+function setup({ folder = false, metadata = {}, native = false, settings = {}, image = null, badge = null, width = 390, height = 844 } = {}) {
   const win = ui('UIWindow')
   const icon = ui('SBIcon', { isFolder: folder, applicationBundleID: 'de.demo.post', displayName: 'Post' })
-  const view = ui('SBIconView', { window: win, icon })
+  const view = ui('SBIconView', { window: win, icon, iconImageView: ui('imageView', { image }) })
+  win.bounds=()=>[0,0,width,height]
+  if (badge) {
+    icon.fields.application=ui('SBApplication', { badgeValue:badge, 'setBadgeValue:':true })
+  }
   const hooks = new Map(), copied = []
   const color = { colorWithAlphaComponent_: () => color }
   const classes = {
@@ -52,25 +58,43 @@ function setup({ folder = false, metadata = {} } = {}) {
     UIColor: new Proxy({}, { get: () => () => color }),
     UIFont: { systemFontOfSize_weight_: () => ({}) },
     UIImage: { systemImageNamed_: name => name },
-    UIPasteboard: { generalPasteboard: () => ({ setString_: text => copied.push(text) }) },
+    UIPasteboard: { generalPasteboard: () => ({ setString_: text => copied.push(text), setImage_: item => copied.push(item) }) },
   }
-  let toggle, resize
+  const opened = [], shared = [], effects = []
+  if (native) {
+    const host=ui('host',{'presentViewController:animated:completion:':true})
+    host.presentViewController_animated_completion_ = vc => shared.push(vc)
+    win.fields.rootViewController=host
+    const workspace=ui('workspace',{'openApplicationWithBundleID:':true,'openURL:':true})
+    workspace.openApplicationWithBundleID_=id=>{opened.push(id);return true}
+    workspace.openURL_=url=>{opened.push(url);return true}
+    classes.LSApplicationWorkspace=ui('ws', {defaultWorkspace:workspace})
+    classes.NSURL=ui('url',{'URLWithString:':v=>v})
+    classes.UIActivityViewController={alloc:()=>({ initWithActivityItems_applicationActivities_:items=>items[0] })}
+    classes.UIGlassEffect=ui('glass',{'effectWithStyle:':style=>{effects.push(style);return 'glass'}})
+    classes.UICornerConfiguration=ui('curve',{'capsuleConfigurationWithMaximumRadius:':r=>r})
+    classes.CASpringAnimation=classes.CABasicAnimation=ui('anim',{'animationWithKeyPath:':()=>ui('animation')})
+  }
+  let toggle, resize, finish
   script.runInNewContext({
     cls: name => classes[name] ?? { alloc: () => ui(name) },
     views: name => name === 'SBIconView' ? [view] : [],
     hook(name, action, fn) { hooks.set(name + '.' + action, fn); return true },
     onSwitch(fn) { toggle = fn },
-    pref: key => key !== 'animate',
+    pref: key => settings[key] ?? (key !== 'animate'),
     log() {}, onPrefs() {}, whenGone() {}, every() {},
     after(seconds, fn) {
       if (seconds === 0.01) fn()
       if (seconds === 0.65) resize = fn
+      if (seconds === 0.21) finish = fn
     },
   })
   const walk = elem => [elem, ...elem.children.flatMap(walk)]
   const fire = elem => hooks.get(elem.target.kind + '.' + elem.action)(elem.target, () => {})
   return {
-    win, view, toggle, copied,
+    win, view, toggle, copied, opened, shared, effects,
+    finish:()=>finish(), tree:()=>walk(win),
+    down:()=>fire(walk(win).flatMap(v=>v.gestures).find(g=>g.fields.direction===8)),
     rotate() { win.bounds = () => [0, 0, 844, 390]; resize() },
     swipe: () => fire(view.gestures[0]),
     labels: () => walk(win).filter(v => v.kind === 'UILabel').map(v => v.fields.text),
@@ -119,4 +143,63 @@ test('rotation dismisses the card and the next swipe repopulates it once', () =>
   assert.equal(app.win.children.length, 0)
   app.swipe()
   assert.equal(app.labels().filter(label => label === 'Post').length, 1)
+})
+
+test('native regular glass and two springs render inside the safe area, then swipe-down dismisses', () => {
+  for (const [width,height] of [[320,568],[393,852],[844,390]]) {
+    const app = setup({native:true,settings:{animate:true},width,height})
+    app.swipe()
+    assert.deepEqual(app.effects,[0])
+    const panel=app.tree().find(v=>v.fields.effect==='glass')
+    const [x,y,w,h]=panel.fields.frame
+    assert(x>0 && y>0 && x+w<width && y+h<height)
+    assert.deepEqual(panel.fields.animations,['appinfo.transform.translation.y','appinfo.transform.scale'])
+    app.down()
+    app.finish()
+    assert.equal(app.win.children.length,0)
+  }
+})
+
+test('actions only run when tapped and target the app chosen by the swipe', () => {
+  const app = setup({native:true,metadata:{itemID:123456,vendorName:'Studio',minimumSystemVersion:'18.0'}})
+  app.swipe()
+  assert.deepEqual(app.opened,[])
+  assert.deepEqual(app.shared,[])
+  app.tap('App-Link kopieren')
+  const url = 'https://apps.apple.com/app/id123456'
+  assert.deepEqual(app.copied,[url])
+  app.tap('App-Link teilen')
+  assert.deepEqual(app.shared,[url])
+  app.swipe()
+  app.tap('Im App Store öffnen')
+  app.swipe()
+  app.tap('App öffnen')
+  assert.deepEqual(app.opened,[url,'de.demo.post'])
+})
+
+test('an app without a numeric Store ID gets a search and shareable text', () => {
+  const app = setup({native:true,metadata:{itemID:'not-a-number'}})
+  app.swipe()
+  app.tap('App-Infos teilen')
+  assert(app.shared[0].includes('de.demo.post'))
+  app.swipe()
+  app.tap('Im App Store suchen')
+  assert.deepEqual(app.opened,['https://apps.apple.com/de/search?term=Post'])
+})
+
+test('storage totals exclude duplicate cache, clipboard reflects current badge and technical settings', () => {
+  const metadata={diskUsage:ui('usage',{staticUsage:3000000,dynamicUsage:4000000,cacheUsage:2000000}),
+    itemID:123456,minimumSystemVersion:'17.3',teamID:'DEMO',vendorName:'Teststudio',bundleVersion:'55'}
+  const app = setup({native:true,metadata,image:'sample',badge:'7'})
+  app.swipe()
+  for (const value of ['7,0 MB','2,0 MB','DEMO','17.3','7','55','Teststudio']) assert(app.labels().includes(value),value)
+  app.tap('Build kopieren')
+  app.tap('App-Icon kopieren')
+  assert.deepEqual(app.copied,['55','sample'])
+  app.tap('Kennzeichen entfernen')
+  app.tap('Alle Infos kopieren')
+  assert(app.copied[2].includes('Kennzeichen · 0'))
+  const limited=setup({native:true,metadata,settings:{storage:false,technical:false}})
+  limited.swipe()
+  for (const value of ['7,0 MB','2,0 MB','DEMO','17.3']) assert(!limited.labels().includes(value))
 })

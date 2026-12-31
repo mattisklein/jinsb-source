@@ -1,4 +1,4 @@
-// OrbitDock 0.1.0 — lay out the existing dock icons, keeping SpringBoard in
+// OrbitDock 0.1.1 — lay out the existing dock icons, keeping SpringBoard in
 // charge of launching, editing, badges and the user's order.
 (() => {
   'use strict';

@@ -1,15 +1,16 @@
 {
   "id": "io.github.mattisklein.appinfo",
   "name": "App-Infos",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": "mattisklein",
-  "description": "Auf einem App-Symbol nach oben wischen, um Version, Bundle-ID und verfügbare Speicherangaben zu sehen. Tippe auf die Bundle-ID, um sie zu kopieren.",
+  "description": "Wische auf einem App-Symbol nach oben. Die Karte mit nativem Liquid Glass zeigt App-Details, Speicher und Aktionen zum Öffnen, Teilen und Kopieren.",
   "section": "Home Screen",
   "prefs": [
-    { "kind": "note", "title": "Wische auf einem App-Symbol nach oben. Zum Schließen neben die Karte oder auf das X tippen." },
-    { "kind": "switch", "key": "storage", "title": "Speicherangaben anzeigen", "default": true },
-    { "kind": "switch", "key": "animate", "title": "Karte animieren", "default": true },
-    { "kind": "switch", "key": "dates", "title": "Verfügbare Installationsdaten anzeigen", "default": true },
-    { "kind": "note", "title": "Testversion. Welche Angaben verfügbar sind, hängt von iOS und der ausgewählten App ab." }
+    { "kind": "note", "title": "Tippe auf einen Wert, um ihn zu kopieren. Zum Schließen am Kopf der Karte nach unten wischen, auf das X oder neben die Karte tippen." },
+    { "kind": "switch", "key": "animate", "title": "Karte mit Federbewegung öffnen", "default": true },
+    { "kind": "switch", "key": "storage", "title": "Speicherbelegung zeigen", "default": true },
+    { "kind": "switch", "key": "dates", "title": "Installations- und Aktualisierungsdatum zeigen", "default": true },
+    { "kind": "switch", "key": "technical", "title": "Technische Details zeigen", "default": true },
+    { "kind": "note", "title": "Die verfügbaren Angaben und Aktionen hängen von der jeweiligen App und iOS ab. Du kannst Kennzeichen entfernen, ohne App-Daten zu löschen." }
   ]
 }

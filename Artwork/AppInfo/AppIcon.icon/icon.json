@@ -1,0 +1,36 @@
+{
+  "fill": {
+    "automatic-gradient": "srgb:0.21569,0.19216,0.87843,1.00000"
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "details.svg",
+          "name": "details",
+          "opacity": 1,
+          "glass": true
+        },
+        {
+          "image-name": "card.svg",
+          "name": "card",
+          "opacity": 0.83,
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.43
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.34
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "iOS"
+    ]
+  }
+}

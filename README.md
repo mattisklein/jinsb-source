@@ -1,4 +1,4 @@
-# mattisklein · JinSB
+# <img src="icon.png" width="48" alt=""> mattisklein · JinSB
 
 Öffentliche Testquelle für zwei unabhängig installierbare Tweaks.
 
@@ -16,18 +16,25 @@ Zieh die Liste unter **Sources** nach unten, um nach Aktualisierungen zu suchen.
 
 | Tweak | Version | Paket-ID |
 | --- | --- | --- |
-| [App-Infos](tweaks/AppInfo) | 0.1.0 | `io.github.mattisklein.appinfo` |
-| [OrbitDock](tweaks/OrbitDock) | 0.1.0 | `io.github.mattisklein.orbitdock` |
+| <img src="tweaks/AppInfo/icon.png" width="32" alt=""> [App-Infos](tweaks/AppInfo) | 0.2.0 | `io.github.mattisklein.appinfo` |
+| <img src="tweaks/OrbitDock/icon.png" width="32" alt=""> [OrbitDock](tweaks/OrbitDock) | 0.1.1 | `io.github.mattisklein.orbitdock` |
 
 ### App-Infos
 
-Wische auf dem Homescreen auf einem App-Symbol nach oben. Für die ausgewählte App erscheint eine Infokarte. Tippe auf die Bundle-ID, um sie zu kopieren, oder neben die Karte, um sie zu schließen.
+Wische auf einem App-Symbol nach oben. Die Karte federt ins Bild. Wische am oberen Rand der Karte nach unten, tippe auf das X oder neben die Karte, um sie zu schließen.
 
-Die Karte zeigt nur verfügbare Angaben. Version, Build, Speichergrößen und Datumsangaben können je nach App und iOS-Version fehlen. Speicherangaben, Datumsangaben und die Einblendanimation lassen sich getrennt ausschalten. Der Tweak löscht keine App-Daten.
+- Öffne die App, rufe ihre App-Store-Seite auf oder teile den Link über das iOS-Teilen-Menü. Fehlt die Store-ID, kannst du nach dem App-Namen suchen oder die angezeigten Informationen als Text teilen.
+- Tippe auf einen einzelnen Wert oder auf **Kopieren** für die gesamte Übersicht. App-Symbol und Store-Link lassen sich separat kopieren.
+- Vergleiche die App-Größe mit dem Speicher für Dokumente und Daten. Der Cache kann darin enthalten sein und wird deshalb nicht noch einmal zur Summe addiert.
+- Scrolle zu Version, Build, Entwickler, Installationsdatum, letzter Aktualisierung, Mindest-iOS, Kategorie, App-Typ, Team-ID, Store-ID, SDK-Version und Architektur. Ein vorhandenes Kennzeichen lässt sich entfernen, wenn iOS es erlaubt.
+
+Welche Felder und Aktionen sichtbar sind, hängt von iOS und der App ab. Der Tweak löscht keine App-Daten. Die Einstellungen erlauben es, Animation, Speicher, Datumsangaben und technische Details einzeln abzuschalten.
+
+Die Karte verwendet Apples [UIGlassEffect](https://developer.apple.com/documentation/uikit/uiglasseffect) mit dem Stil „Regular“ ab iOS 26. Ist der Effekt nicht verfügbar, verwendet die Karte einen Systemhintergrund.
 
 ### OrbitDock
 
-OrbitDock 0.1.0 ist für das waagerechte Standard-Dock eines iPhones mit ursprünglich vier Plätzen gedacht. iPad und iPhone Duo sind in dieser Testversion ausgenommen.
+Version 0.1.1 bringt das Paket-Icon. Die Dock-Funktionen bleiben gleich. OrbitDock ist für das waagerechte Standard-Dock eines iPhones mit ursprünglich vier Plätzen gedacht. iPad und iPhone Duo sind in dieser Testversion ausgenommen.
 
 1. Deaktiviere andere Tweaks, die die Anzahl oder Position der Dock-Symbole verändern.
 2. Lass die Voreinstellung von acht Plätzen bestehen oder wähle vier bis zehn Plätze.
@@ -40,4 +47,12 @@ Beide Tweaks lassen sich einzeln installieren. Wenn beide aktiv sind, ist eine W
 
 ### Teststand
 
-Die Tests simulieren die Oberfläche. Die Funktion auf einem echten iPhone ist noch offen. Für Rückmeldungen helfen Gerätemodell, iOS-Version, JinSB-Version und die beobachtete Reaktion auf die Geste.
+Die automatisierten Tests simulieren die Oberfläche. Das Aussehen des Glases, das Verhalten der Gesten und die Verfügbarkeit einzelner Aktionen müssen auf dem jeweiligen iPhone geprüft werden. Für Rückmeldungen helfen Gerätemodell, iOS-Version, JinSB-Version und die beobachtete Reaktion auf die Geste.
+
+## Neue Tweaks und Icons
+
+Jeder Tweak erhält ein eigenes minimales Motiv. Verwende wenige, klar unterscheidbare Formen, eine eigene Grundfarbe und prüfe die Lesbarkeit auch bei 16 Pixeln. Die editierbaren Vorlagen für Icon Composer liegen unter [Artwork](Artwork).
+
+1. Lege in `tweaks/<Name>/` eine `package.json`, eine `tweak.js` und ein quadratisches `icon.png` mit 256 × 256 Pixeln ab. Das Icon der Quelle liegt im Stammverzeichnis.
+2. Erhöhe bei Änderungen die Paketversion. Erstelle das Paket mit `node tools/build.mjs <Name>`. Der Build veröffentlicht keine Pakete ohne Icon und überschreibt keine früheren Versionen.
+3. Prüfe mit `node tools/build.mjs --check` und `node --test tools/test-*.mjs`. Stelle anschließend die neue Paketliste mit den zugehörigen Dateien aus `icons/` und `packages/` gemeinsam bereit.
