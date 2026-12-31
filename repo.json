@@ -1,5 +1,16 @@
 {
   "name": "mattisklein · JinSB",
   "description": "Testversionen von App-Infos und OrbitDock für JinSB. Beide Tweaks erscheinen als eigenständige Pakete.",
-  "packages": []
+  "packages": [
+    {
+      "id": "io.github.mattisklein.appinfo",
+      "name": "App-Infos",
+      "version": "0.1.0",
+      "author": "mattisklein",
+      "description": "Auf einem App-Symbol nach oben wischen, um Version, Bundle-ID und verfügbare Speicherangaben zu sehen. Tippe auf die Bundle-ID, um sie zu kopieren.",
+      "section": "Home Screen",
+      "file": "packages/io.github.mattisklein.appinfo-0.1.0.json",
+      "sha256": "deeb941ca075c6fc0f9428b3949e1a6d76e23b657e708cc22055421e4543b365"
+    }
+  ]
 }

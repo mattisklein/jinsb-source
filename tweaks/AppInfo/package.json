@@ -1,0 +1,15 @@
+{
+  "id": "io.github.mattisklein.appinfo",
+  "name": "App-Infos",
+  "version": "0.1.0",
+  "author": "mattisklein",
+  "description": "Auf einem App-Symbol nach oben wischen, um Version, Bundle-ID und verfügbare Speicherangaben zu sehen. Tippe auf die Bundle-ID, um sie zu kopieren.",
+  "section": "Home Screen",
+  "prefs": [
+    { "kind": "note", "title": "Wische auf einem App-Symbol nach oben. Zum Schließen neben die Karte oder auf das X tippen." },
+    { "kind": "switch", "key": "storage", "title": "Speicherangaben anzeigen", "default": true },
+    { "kind": "switch", "key": "animate", "title": "Karte animieren", "default": true },
+    { "kind": "switch", "key": "dates", "title": "Verfügbare Installationsdaten anzeigen", "default": true },
+    { "kind": "note", "title": "Testversion. Welche Angaben verfügbar sind, hängt von iOS und der ausgewählten App ab." }
+  ]
+}
