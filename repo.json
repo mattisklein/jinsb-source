@@ -11,6 +11,17 @@
       "section": "Home Screen",
       "file": "packages/io.github.mattisklein.appinfo-0.1.0.json",
       "sha256": "deeb941ca075c6fc0f9428b3949e1a6d76e23b657e708cc22055421e4543b365"
+    },
+    {
+      "id": "io.github.mattisklein.orbitdock",
+      "name": "OrbitDock",
+      "version": "0.1.0",
+      "author": "mattisklein",
+      "description": "Drehe das Dock per Wischgeste. Wähle zwischen Rad, Linear und Cover Flow. Testversion für das waagerechte iPhone-Dock mit ursprünglich vier Plätzen.",
+      "section": "Homescreen",
+      "only": "bar",
+      "file": "packages/io.github.mattisklein.orbitdock-0.1.0.json",
+      "sha256": "9871d439446d1a671b08ff0007fe650f88b2d9db5eaefe7212138f409010adcc"
     }
   ]
 }

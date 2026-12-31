@@ -1,0 +1,41 @@
+{
+  "id": "io.github.mattisklein.orbitdock",
+  "name": "OrbitDock",
+  "version": "0.1.0",
+  "author": "mattisklein",
+  "description": "Drehe das Dock per Wischgeste. Wähle zwischen Rad, Linear und Cover Flow. Testversion für das waagerechte iPhone-Dock mit ursprünglich vier Plätzen.",
+  "section": "Homescreen",
+  "only": "bar",
+  "prefs": [
+    {
+      "kind": "note",
+      "title": "Schalte andere Dock-Tweaks aus. Füge Apps im Bearbeitungsmodus des Homescreens hinzu. Ab sechs Apps kannst du endlos nach links oder rechts wischen."
+    },
+    {
+      "kind": "choice",
+      "key": "style",
+      "title": "Darstellung",
+      "options": ["Rad", "Linear", "Cover Flow"],
+      "default": "Rad"
+    },
+    {
+      "kind": "slider",
+      "key": "capacity",
+      "title": "Plätze im Dock",
+      "min": 4,
+      "max": 10,
+      "step": 1,
+      "default": 8
+    },
+    {
+      "kind": "switch",
+      "key": "momentum",
+      "title": "Nachlaufen und sanft einrasten",
+      "default": true
+    },
+    {
+      "kind": "note",
+      "title": "Ziehe zusätzliche Apps vor dem Ausschalten zurück auf den Homescreen. OrbitDock entfernt keine Apps, wenn du die Anzahl der Plätze verkleinerst."
+    }
+  ]
+}
