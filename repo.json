@@ -14,16 +14,16 @@
       "icon": "icons/io.github.mattisklein.appinfo-0.2.1.png"
     },
     {
-      "id": "io.github.mattisklein.dawn",
+      "id": "io.github.mattisklein.dawn.lockscreen",
       "name": "Dawn",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "author": "mattisklein",
       "description": "Stelle unter Stil das Design Dawn ein oder gestalte Uhr, Datum und Akku selbst. Mit optionalen Mitteilungszeiten. Für das iPhone im Hochformat.",
       "section": "Lock Screen",
       "only": "bar",
-      "file": "packages/io.github.mattisklein.dawn-0.2.1.json",
-      "sha256": "d55943c31e2ca7f8c3c7142fe15d6900133697eba40771b0bf02e4688cfed3cf",
-      "icon": "icons/io.github.mattisklein.dawn-0.2.1.png"
+      "file": "packages/io.github.mattisklein.dawn.lockscreen-0.2.2.json",
+      "sha256": "edebeae397092a32447b678fe3a99ab993e557cc71bfb8061c774b7cadb930e7",
+      "icon": "icons/io.github.mattisklein.dawn.lockscreen-0.2.2.png"
     },
     {
       "id": "io.github.mattisklein.orbitdock",

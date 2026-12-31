@@ -1,4 +1,4 @@
-// Dawn 0.2.1 · local, noninteractive clock and notification header views.
+// Dawn 0.2.2 · local, noninteractive clock and notification header views.
 // Keep the original views in their own hierarchy and let iOS lay them out.
 (() => {
   'use strict';
@@ -508,7 +508,10 @@
     function usable(v) { try { return check(v); } catch (_) { return false; } }
     const known = options.find(usable);
     if (known) return known;
-    for (const kind of ['SBFLockScreenDateSubtitleView','_SBFLockScreenDateStringView','CSProminentSubtitleView']) {
+    // The prominent display can draw the date in a separate vibrancy
+    // branch without providing a subtitleView getter (iOS 27). Match
+    // only its actual date element and never conceal the entire branch.
+    for (const kind of ['CSProminentSubtitleDateView','SBFLockScreenDateSubtitleView','_SBFLockScreenDateStringView','CSProminentSubtitleView']) {
       const match = each(kind).find(v => usable(v) && (!host || v.isDescendantOfView_(host) || (display && v.isDescendantOfView_(display))));
       if (match) return match;
     }
@@ -735,7 +738,6 @@
         if (!same(root.superview(),anchor) || !same(root.window(),win)) throw Error('clock detached');
         state.key = key;
         if (!date) warnOnce('Die Datumszeile wird von iOS verwaltet.');
-
       } else {
         canvas.time.setText_(plan.time.text);
         if (state.minute !== minute && plan.date) canvas.date.setText_(plan.date.text);
@@ -800,7 +802,8 @@
     if (!active || !(p.custom || p.noticeTime)) return;
     refresh();
     // Always use wall time. Do not run a seconds ticker on the Home Screen.
-    const ms = running && state ? Math.min(p.seconds ? 1010-Date.now()%1000 : 60010-Date.now()%60000,1500) : 1500;
+    const ms = running && state ? Math.min(p.seconds ? 1010-Date.now()%1000 : 60010-Date.now()%60000,1500)
+      : p.custom ? 650 : 1500;
     after(Math.max(0.05,ms/1000),() => { if (active && current === serial) tick(); });
   }
   function changed() {
@@ -825,7 +828,7 @@
     tick();
   });
   // Only watch attachment of the date view, never per-frame UIKit layout.
-  const viewType = cls('CSProminentDisplayView') ? 'CSProminentDisplayView' : 'SBFLockScreenDateView';
+  const viewType = cls('CSProminentTimeView') ? 'CSProminentTimeView' : 'SBFLockScreenDateView';
   if (cls(viewType)) {
     try { hook(viewType,'didMoveToWindow',(_,orig) => { orig(); changed(); }); } catch (_) {}
   }

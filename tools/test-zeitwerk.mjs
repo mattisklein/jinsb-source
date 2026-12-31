@@ -63,7 +63,14 @@ function setup(opts={}) {
   const date=opts.noDate ? null : view('nativeDate',[40,31,302,26],hostView)
   const widgets=view('widgets',[20,202,330,62],hostView)
   if(!opts.fallback)hostView.timeView=()=>clock
-  if(date)hostView[opts.modern?'subtitleView':'dateSubtitleView']=()=>date
+  if(date && !opts.vibrancy)hostView[opts.modern?'subtitleView':'dateSubtitleView']=()=>date
+  if (opts.vibrancy) {
+    hostView.data.frame=[0,0,402,874]
+    clock.data.frame=[0,89,402,324]
+    const branch=view('BSVibrancyEffectView',[30,77,342,36],hostView)
+    const container=view('UIView',[0,0,342,36],branch)
+    date.data.frame=[0,0,342,36];container.addSubview_(date)
+  }
   hostView.usesEditingLayout=()=>!!status.editing
   const singleton=fields=>object({sharedInstance:()=>object(fields)})
   const phone=object({isBatteryMonitoringEnabled:()=>status.monitoring,setBatteryMonitoringEnabled_:b=>{status.monitoring=b},
@@ -86,7 +93,7 @@ function setup(opts={}) {
     device:{duo:false,model:'iPhone'},pref:k=>settings[k],log:m=>logs.push(m),
     Date:class extends Date { constructor(...args){super(...(args.length?args:[status.now]))} static now(){return status.now} },
     cls:k=>k in types?types[k]:{alloc:()=>view(k)},
-    views:k=>{queries.push(k);return k===hostType?[hostView]:k==='CSProminentTimeView'?[clock]:[]},
+    views:k=>{queries.push(k);return k===hostType?[hostView]:k==='CSProminentTimeView'?[clock]:k==='CSProminentSubtitleDateView'&&opts.vibrancy?[date]:[]},
     whenGone:(...a)=>cleanup.push(a), after:(delay,fn)=>pending.push({delay,fn}),
     hook:(k,s,fn)=>{globals.move=fn;return true}, onSwitch:f=>globals.switch=f,onPrefs:f=>globals.prefs=f
   })
@@ -228,4 +235,22 @@ test('modern prominent display, unmodified custom values and no clock in the edi
   assert(!a.clock.data.hidden && !a.date.data.hidden)
   a.status.editing=false;a.tick()
   assert(a.date.data.hidden && a.clock.data.hidden)
+})
+
+test('stretched iOS 27 time and separate vibrancy date branch, no subtitle getter',()=>{
+  const a=setup({modern:true,vibrancy:true,prefs:{design:'Dawn'}})
+  const [time,date]=a.labels()
+  assert.equal(date.text,'Donnerstag, 31. Dezember')
+  assert(a.date.data.hidden && a.clock.data.hidden)
+  assert(!a.date.parent.data.hidden && !a.date.parent.parent.data.hidden)
+  assert.equal(time.frame[0],date.frame[0])
+  assert(time.frame[1]>date.frame[1] && date.frame[1]>72)
+  const meter=a.items('UIView').find(v=>v.data.frame[2]===152)
+  assert(meter.data.frame[1]<265)
+  a.tick(1100)
+  assert.equal(a.labels().length,2)
+  a.change({design:'Eigene Werte',datePosition:'Apple'})
+  assert(!a.date.data.hidden && a.clock.data.hidden)
+  a.enable(false)
+  assert(!a.date.data.hidden && !a.clock.data.hidden)
 })
