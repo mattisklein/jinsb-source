@@ -1,0 +1,15 @@
+{
+  "id": "io.github.mattisklein.sekundentipp",
+  "name": "Sekundentipp",
+  "version": "0.1.0",
+  "author": "mattisklein",
+  "section": "Status Bar",
+  "description": "Tippe links oben auf die Uhr, um die Sekunden einzublenden. Ein zweiter Tipp stellt die normale Uhr wieder her. Das Symbol neben der Uhr bleibt standardmäßig sichtbar.",
+  "prefs": [
+    { "kind": "switch", "key": "hideSilent", "title": "Stumm-Symbol während der Sekundenanzeige ausblenden", "default": false },
+    { "kind": "switch", "key": "timeout", "title": "Automatisch zur normalen Uhr zurückkehren", "default": false },
+    { "kind": "slider", "key": "duration", "title": "Anzeigedauer bei automatischer Rückkehr (Sekunden)", "min": 5, "max": 120, "step": 5, "default": 15 },
+    { "kind": "note", "title": "Der Platz richtet sich nach der sichtbaren Uhr oben links. Nur eindeutig erkannte Stumm-Symbole lassen sich ausblenden. Bei wenig Platz wird die Schrift kleiner." },
+    { "kind": "note", "title": "Für Statusleisten von SpringBoard. Eine von einer App selbst gezeichnete Uhr und der Sperrbildschirm werden nicht verändert." }
+  ]
+}

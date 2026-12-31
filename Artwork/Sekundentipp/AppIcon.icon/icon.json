@@ -1,0 +1,42 @@
+{
+  "fill": {
+    "automatic-gradient": "srgb:0.70588,0.20392,0.15686,1.00000"
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "sweep.svg",
+          "name": "sweep",
+          "opacity": 1,
+          "glass": true
+        },
+        {
+          "image-name": "case.svg",
+          "name": "case",
+          "opacity": 1,
+          "glass": true
+        },
+        {
+          "image-name": "beats.svg",
+          "name": "beats",
+          "opacity": 1,
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.43
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.34
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "iOS"
+    ]
+  }
+}

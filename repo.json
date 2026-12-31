@@ -24,6 +24,17 @@
       "file": "packages/io.github.mattisklein.orbitdock-0.1.1.json",
       "sha256": "14771110a56bc75ae4ea686e29417882946620df8d3503421c6254df3839c35c",
       "icon": "icons/io.github.mattisklein.orbitdock-0.1.1.png"
+    },
+    {
+      "id": "io.github.mattisklein.sekundentipp",
+      "name": "Sekundentipp",
+      "version": "0.1.0",
+      "author": "mattisklein",
+      "description": "Tippe links oben auf die Uhr, um die Sekunden einzublenden. Ein zweiter Tipp stellt die normale Uhr wieder her. Das Symbol neben der Uhr bleibt standardmäßig sichtbar.",
+      "section": "Status Bar",
+      "file": "packages/io.github.mattisklein.sekundentipp-0.1.0.json",
+      "sha256": "ae8155cf34bfa77c3526eae0904d1c8ed64434a52f7c602c6c198ee88fa755e0",
+      "icon": "icons/io.github.mattisklein.sekundentipp-0.1.0.png"
     }
   ],
   "icon": "icons/source-3ab43998e7f1a290.png"

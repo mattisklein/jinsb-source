@@ -18,6 +18,7 @@ Zieh die Liste unter **Sources** nach unten, um nach Aktualisierungen zu suchen.
 | --- | --- | --- |
 | <img src="tweaks/AppInfo/icon.png" width="32" alt=""> [App-Infos](tweaks/AppInfo) | 0.2.1 | `io.github.mattisklein.appinfo` |
 | <img src="tweaks/OrbitDock/icon.png" width="32" alt=""> [OrbitDock](tweaks/OrbitDock) | 0.1.1 | `io.github.mattisklein.orbitdock` |
+| <img src="tweaks/Sekundentipp/icon.png" width="32" alt=""> [Sekundentipp](tweaks/Sekundentipp) | 0.1.0 | `io.github.mattisklein.sekundentipp` |
 
 Die [Erweiterung für LiveContainer](addons/Quellen) ist ein separates UI-Add-on für LiveContainer. Sie erscheint dort als Tab **Updates**.
 
@@ -48,6 +49,12 @@ Version 0.1.1 bringt das Paket-Icon. Die Dock-Funktionen bleiben gleich. OrbitDo
 Im Bearbeitungsmodus siehst du alle Apps auf einmal. **Bevor du OrbitDock oder JinSB ausschaltest, zieh alle zusätzlichen Apps zurück auf den Homescreen**, sodass im Dock höchstens vier Apps bleiben. Zum Prüfen empfiehlt es sich, die ursprüngliche Anordnung vorher mit einem Screenshot festzuhalten.
 
 Beide Tweaks lassen sich einzeln installieren. Wenn beide aktiv sind, ist eine Wischbewegung nach oben auf einem App-Symbol für App-Infos vorgesehen, eine seitliche Bewegung im Dock für OrbitDock.
+
+### Sekundentipp
+
+Tippe auf die Uhr links oben, um Sekunden einzublenden. Ein zweiter Tipp schaltet zurück. Optional wechselt die Anzeige nach 5 bis 120 Sekunden von selbst zurück. Beim Sperren endet die Sekundenanzeige.
+
+Das Symbol daneben bleibt zunächst sichtbar. **Stumm-Symbol während der Sekundenanzeige ausblenden** wirkt nur auf eine eindeutig erkannte Stumm-Glocke. Bei wenig Platz verkleinert sich die Schrift oder die Sekunden stehen in einer zweiten Zeile. Der Tweak benötigt eine sichtbare und antippbare SpringBoard-Statusleiste. In Apps mit eigener Statusleiste und auf dem Sperrbildschirm greift er nicht. Bitte teste auf deinem Gerät auch, ob iOS den Tipp an die Uhr weitergibt.
 
 ## Teststand
 
