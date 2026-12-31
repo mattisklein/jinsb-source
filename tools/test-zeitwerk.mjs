@@ -24,7 +24,8 @@ function setup(opts={}) {
   function view(type,frame=[0,0,1,1],host=null) {
     const data={type,frame,hidden:false,alpha:1}, children=[]
     const v=object({
-      data,children,layer:()=>v,subviews:()=>children.slice(),initWithFrame_:r=>{data.frame=r;return v},
+      data,children,layer:()=>v,subviews:()=>children.slice(),
+      classForCoder:()=>object({description:()=>data.type}),initWithFrame_:r=>{data.frame=r;return v},
       bounds:()=>[0,0,...data.frame.slice(2)],frame:()=>data.frame.slice(),
       clipsToBounds:()=>!!data.clipsToBounds,safeAreaInsets:()=>[59,0,34,0],isHidden:()=>data.hidden,alpha:()=>data.alpha,
       window:()=>type==='window'?v:v.parent?.window() || null,superview:()=>v.parent || null,
@@ -69,6 +70,8 @@ function setup(opts={}) {
     clock.data.frame=[0,89,402,324]
     const branch=view('BSVibrancyEffectView',[30,77,342,36],hostView)
     const container=view('UIView',[0,0,342,36],branch)
+    branch.data.alpha=0
+    date.data.type='CSProminentSubtitleDateView'
     date.data.frame=[0,0,342,36];container.addSubview_(date)
   }
   hostView.usesEditingLayout=()=>!!status.editing
@@ -93,7 +96,7 @@ function setup(opts={}) {
     device:{duo:false,model:'iPhone'},pref:k=>settings[k],log:m=>logs.push(m),
     Date:class extends Date { constructor(...args){super(...(args.length?args:[status.now]))} static now(){return status.now} },
     cls:k=>k in types?types[k]:{alloc:()=>view(k)},
-    views:k=>{queries.push(k);return k===hostType?[hostView]:k==='CSProminentTimeView'?[clock]:k==='CSProminentSubtitleDateView'&&opts.vibrancy?[date]:[]},
+    views:k=>{queries.push(k);return k===hostType?[hostView]:k==='CSProminentTimeView'?[clock]:[]},
     whenGone:(...a)=>cleanup.push(a), after:(delay,fn)=>pending.push({delay,fn}),
     hook:(k,s,fn)=>{globals.move=fn;return true}, onSwitch:f=>globals.switch=f,onPrefs:f=>globals.prefs=f
   })
@@ -117,7 +120,7 @@ test('schema tracks the published options including choice indices and numeric r
 
 test('mount only after layout, noninteractive labels, unchanged native text and widget stack',()=>{
   const a=setup()
-  assert.deepEqual(a.logs,[])
+  assert.deepEqual(a.logs,['Dawn: Eigene Datumszeile aktiv.'])
   assert.deepEqual(a.labels().map(v=>v.text),['23:59','Donnerstag, 31. Dezember','76 %'])
   assert(a.actions.indexOf('label:23:59')<a.actions.indexOf('native:true'))
   assert(a.clock.data.hidden && a.date.data.hidden && !a.widgets.data.hidden)
@@ -195,7 +198,7 @@ test('failed native draws and failed attachment restore both originals',()=>{
   assert(!a.clock.data.hidden && !a.date.data.hidden)
   a.status.broken=false;a.status.reject=true;a.tick()
   assert(!a.clock.data.hidden && !a.date.data.hidden)
-  assert.equal(a.logs.length,1)
+  assert.equal(a.logs.filter(x=>x.includes('nicht unterstützt')).length,1)
   a.status.reject=false;a.tick()
   assert.equal(a.labels().length,3)
   a.enable(false);a.enable(true);a.tick()

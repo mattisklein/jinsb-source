@@ -1,4 +1,4 @@
-// Dawn 0.2.2 · local, noninteractive clock and notification header views.
+// Dawn 0.2.3 · local, noninteractive clock and notification header views.
 // Keep the original views in their own hierarchy and let iOS lay them out.
 (() => {
   'use strict';
@@ -487,9 +487,51 @@
     }
     return null;
   }
+  // The date on iOS 27 is presented through a vibrancy portal. Its
+  // source view may have a transparent ancestor and need not be returned
+  // by a global search. Follow only the clock's own display subtree.
+  function prominentDate(host,clock,win) {
+    if (!host) return null;
+    const typeOf = v => String(call(call(v,'classForCoder'),'description') || '').split('.').pop();
+    const isDate = v => /^_?CSProminentSubtitleDateView$/.test(typeOf(v));
+    const good = v => {
+      if (!v || same(v,clock) || !isDate(v)) return false;
+      if (v.isHidden() && !(state && same(v,state.hiddenDate))) return false;
+      const f = v.convertRect_toView_(v.bounds(),win);
+      return rect(f) && f[1]>=0 && f[1]<win.bounds()[3]*0.55 && f[2]>=20 && f[3]>=7 && f[3]<=86;
+    };
+    if (state && same(host,state.host) && state.date && state.date.isDescendantOfView_(host) && good(state.date)) return state.date;
+    let left = 44;
+    function scan(parent,depth) {
+      if (!parent || depth>5 || left<=0) return null;
+      for (const child of parent.subviews() || []) {
+        if (--left<0) return null;
+        if (same(child,clock) || (canvas && same(child,canvas.root))) continue;
+        if (good(child)) return child;
+        if (child.isHidden()) continue;
+        const kind = typeOf(child);
+        if (/Notification|Widget|StatusBar|Button|ImageView|PageControl|Passcode|TimeView|Label/.test(kind)) continue;
+        const nested=scan(child,depth+1);
+        if (nested) return nested;
+      }
+      return null;
+    }
+    return scan(host,1);
+  }
   function findDate(host,clock,win,cy,ch,display) {
     // Limit this to known date elements. Never infer a date from arbitrary
     // text, hide an entire date view, or touch a widget stack.
+    try {
+      const row = prominentDate(display || host,clock,win);
+      if (row) return row;
+      if (!display && !host) {
+        for (const owner of each('CSProminentDisplayView')) {
+          if (!same(owner.window(),win)) continue;
+          const linked = prominentDate(owner,clock,win);
+          if (linked) return linked;
+        }
+      }
+    } catch (_) { /* Older displays may only expose a subtitle getter. */ }
     const options = [];
     if (state && same(clock,state.clock) && state.date) options.push(state.date);
     for (const owner of display && !same(display,host) ? [display,host] : [host]) {
@@ -738,6 +780,7 @@
         if (!same(root.superview(),anchor) || !same(root.window(),win)) throw Error('clock detached');
         state.key = key;
         if (!date) warnOnce('Die Datumszeile wird von iOS verwaltet.');
+        else if (p.datePosition !== 'Apple') warnOnce('Eigene Datumszeile aktiv.');
       } else {
         canvas.time.setText_(plan.time.text);
         if (state.minute !== minute && plan.date) canvas.date.setText_(plan.date.text);
@@ -828,7 +871,7 @@
     tick();
   });
   // Only watch attachment of the date view, never per-frame UIKit layout.
-  const viewType = cls('CSProminentTimeView') ? 'CSProminentTimeView' : 'SBFLockScreenDateView';
+  const viewType = cls('CSProminentDisplayView') ? 'CSProminentDisplayView' : 'SBFLockScreenDateView';
   if (cls(viewType)) {
     try { hook(viewType,'didMoveToWindow',(_,orig) => { orig(); changed(); }); } catch (_) {}
   }
