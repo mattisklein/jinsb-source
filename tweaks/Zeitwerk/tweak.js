@@ -1,4 +1,4 @@
-// Zeitwerk 0.1.0 · local, noninteractive clock and notification header views.
+// Dawn 0.2.0 · local, noninteractive clock and notification header views.
 // Keep the original views in their own hierarchy and let iOS lay them out.
 (() => {
   'use strict';
@@ -326,6 +326,7 @@
   const schema = {
     noticeTime: true,
     custom: true,
+    design: ["Eigene Werte","Dawn"],
     align: ["Links","Mitte","Rechts"],
     inset: [30,12,72],
     dx: [0,-140,140],
@@ -387,6 +388,16 @@
         out[key] = value == null ? spec : !!value && value !== 'false' && value !== '0';
       } else out[key] = typeof value === 'string' ? value.trim() : spec;
     }
+    // A non-destructive preset. The personal controls, including caption,
+    // are still available when switching back. Notification options are separate.
+    if (out.design === 'Dawn') Object.assign(out, {
+      align:'Links',inset:32,dx:0,dy:0,gap:2,fit:true,face:'System',weight:'Halbfett',size:122,
+      timeStyle:'24 h',separator:'Doppelpunkt',padded:true,seconds:false,timeX:0,timeY:0,
+      datePosition:'Über der Uhr',dateStyle:'Lang',caption:'',week:false,caps:false,match:false,dateSize:18,
+      dateAlign:'Wie Uhr',dateX:0,dateY:0,battery:'Nur Balken',batteryAlign:'Wie Uhr',
+      barWidth:152,barSize:4,charge:false,warning:true,powerX:0,powerY:0,
+      palette:'Eigene',ink:'#F8F7FF',sub:'#DAD7F3',accent:'#BFB1FF',panel:'Ohne',opacity:100,shadow:false
+    });
     return out;
   }
 
@@ -400,7 +411,7 @@
   const reported = new Set(), restored = new WeakSet();
 
   function warnOnce(message) {
-    if (!reported.has(message)) { reported.add(message); log('Zeitwerk: ' + message); }
+    if (!reported.has(message)) { reported.add(message); log('Dawn: ' + message); }
   }
   function call(obj, selector, ...args) {
     try { return obj && obj.respondsToSelector_(selector) ? obj.call(selector,...args) : null; }
@@ -463,58 +474,80 @@
     const r = v.convertRect_toView_(v.bounds(),win);
     return rect(r) ? r : null;
   }
-  function findDate(host,clock,win,cy,ch) {
+  function isView(v) {
+    return !!v && typeof v.isHidden === 'function' && typeof v.window === 'function' &&
+      (typeof v.isKindOfClass_ !== 'function' || v.isKindOfClass_(ui));
+  }
+  function displayFor(clock) {
+    const display = cls('CSProminentDisplayView');
+    if (!display) return null;
+    let item = clock.superview();
+    for (let i=0; item && i<10; i++, item=item.superview()) {
+      if (call(item,'isKindOfClass:',display)) return item;
+    }
+    return null;
+  }
+  function findDate(host,clock,win,cy,ch,display) {
     // Limit this to known date elements. Never infer a date from arbitrary
     // text, hide an entire date view, or touch a widget stack.
     const options = [];
     if (state && same(clock,state.clock) && state.date) options.push(state.date);
-    for (const sel of ['dateSubtitleView','_dateSubtitleView','dateLabel','_dateLabel','subtitleView']) {
-      const v = call(host,sel);
-      if (v) options.push(v);
+    for (const owner of display && !same(display,host) ? [display,host] : [host]) {
+      for (const sel of ['subtitleView','dateSubtitleView','_dateSubtitleView','dateLabel','_dateLabel']) {
+        const v = call(owner,sel);
+        if (v) options.push(v);
+      }
     }
     function check(v) {
-      if (!v || same(v,clock) || same(v,host) || (v.isHidden() && !(state && same(state.hiddenDate,v)))) return false;
+      if (!isView(v) || same(v,clock) || same(v,host) || same(v,display) || (v.isHidden() && !(state && same(state.hiddenDate,v)))) return false;
       const r = inWindow(v,win);
-      if (!r || r[2]<16 || r[3]<7 || r[3]>65 || r[1]<cy-98 || r[1]>cy+ch+42) return false;
+      if (!r || r[2]<16 || r[3]<7 || r[3]>86 || r[1]<cy-98 || r[1]>cy+ch+42) return false;
       if (clock.isDescendantOfView_(v) || v.isDescendantOfView_(clock)) return false;
       return visiblePath(v.superview(),win);
     }
-    const known = options.find(check);
+    function usable(v) { try { return check(v); } catch (_) { return false; } }
+    const known = options.find(usable);
     if (known) return known;
-    for (const kind of ['SBFLockScreenDateSubtitleView','_SBFLockScreenDateStringView']) {
-      const match = each(kind).find(v => (!host || v.isDescendantOfView_(host)) && check(v));
+    for (const kind of ['SBFLockScreenDateSubtitleView','_SBFLockScreenDateStringView','CSProminentSubtitleView']) {
+      const match = each(kind).find(v => usable(v) && (!host || v.isDescendantOfView_(host) || (display && v.isDescendantOfView_(display))));
       if (match) return match;
     }
     return null;
   }
   function inspect(clock,host) {
-    if (!clock || (clock.isHidden() && !(state && same(clock,state.clock)))) return null;
+    if (!isView(clock) || (clock.isHidden() && !(state && same(clock,state.clock)))) return null;
     const win = clock.window(), parent = clock.superview();
     if (!win || !parent || !visiblePath(parent,win) || clock.alpha() < 0.05) return null;
     const [, ,width,height] = win.bounds(), r = inWindow(clock,win);
     if (!r || width<280 || width>640 || height<=width || r[2]<55 || r[3]<35 ||
         r[1]<0 || r[1]>height*0.55 || r[3]>height*0.58 || r[0]+r[2]/2<0 || r[0]+r[2]/2>width) return null;
     if (host && !clock.isDescendantOfView_(host)) return null;
-    const date = findDate(host,clock,win,r[1],r[3]);
+    const display = displayFor(clock);
+    if (call(display,'usesEditingLayout') || call(host,'usesEditingLayout')) return null;
+    host = host || display;
+    const date = findDate(host,clock,win,r[1],r[3],display);
     const d = inWindow(date,win);
     const safe = call(win,'safeAreaInsets') || [0,0,0,0];
     const env = {width,height,clock:r,date:d,top:Math.max(safe[0]||0,20),bottom:safe[2]||0};
     return {clock,host,parent,win,date,env};
   }
   function locate() {
+    function candidate(clock,host) {
+      try { return inspect(clock,host); } catch (_) { return null; }
+    }
     if (state) {
-      const current = inspect(state.clock,state.host);
+      const current = candidate(state.clock,state.host);
       if (current) return current;
     }
-    const dates = each('SBFLockScreenDateView');
+    const dates = [...each('CSProminentDisplayView'),...each('SBFLockScreenDateView')];
     for (const host of dates) {
       for (const sel of ['timeView','_timeLabel','timeLabel']) {
-        const c = inspect(call(host,sel),host);
+        const c = candidate(call(host,sel),host);
         if (c) return c;
       }
     }
     for (const clock of each('CSProminentTimeView')) {
-      const c = inspect(clock,dates.find(d => clock.isDescendantOfView_(d)) || null);
+      const c = candidate(clock,dates.find(d => clock.isDescendantOfView_(d)) || null);
       if (c) return c;
     }
     return null;
@@ -680,7 +713,13 @@
       // If the date is drawn by an unknown host, preserve it. Reserve the
       // space above the clock so the two dates cannot sit on top of each other.
       const options = date ? p : {...p,datePosition:'Apple'};
-      const dimensions = date ? env : {...env,top:Math.max(env.top,env.clock[1]-6)};
+      const dimensions = date ? {...env} : {...env,top:Math.max(env.top,env.clock[1]-6)};
+      // A tall stretched Apple clock is common on photo wallpapers. Place
+      // Dawn close to the original date instead of halfway down the image.
+      if (p.design === 'Dawn') {
+        dimensions.clock = env.clock.slice();
+        dimensions.clock[3] = Math.min(env.clock[3],160);
+      }
       const plan = zeitwerkPlan(options,dimensions,now,metrics);
       if (redraw) {
         state.frames = [plan.time,plan.date,plan.bar,plan.power].filter(Boolean).map(row=>row.frame);
@@ -695,6 +734,8 @@
         if (!same(root.superview(),anchor)) anchor.addSubview_(root);
         if (!same(root.superview(),anchor) || !same(root.window(),win)) throw Error('clock detached');
         state.key = key;
+        if (!date) warnOnce('Die Datumszeile wird von iOS verwaltet.');
+
       } else {
         canvas.time.setText_(plan.time.text);
         if (state.minute !== minute && plan.date) canvas.date.setText_(plan.date.text);

@@ -27,26 +27,26 @@
     },
     {
       "id": "io.github.mattisklein.sekundentipp",
-      "name": "Sekundentipp",
-      "version": "0.1.0",
+      "name": "Seconds",
+      "version": "0.2.0",
       "author": "mattisklein",
-      "description": "Tippe links oben auf die Uhr, um die Sekunden einzublenden. Ein zweiter Tipp stellt die normale Uhr wieder her. Das Symbol neben der Uhr bleibt standardmäßig sichtbar.",
+      "description": "Tippe links oben auf die Uhr. Die Sekunden gleiten in der Originalschrift daneben. Das Nachbarsymbol rückt bei Bedarf zur Seite. Ein zweiter Tipp stellt die ursprüngliche Anzeige wieder her.",
       "section": "Status Bar",
-      "file": "packages/io.github.mattisklein.sekundentipp-0.1.0.json",
-      "sha256": "ae8155cf34bfa77c3526eae0904d1c8ed64434a52f7c602c6c198ee88fa755e0",
-      "icon": "icons/io.github.mattisklein.sekundentipp-0.1.0.png"
+      "file": "packages/io.github.mattisklein.sekundentipp-0.2.0.json",
+      "sha256": "2dfdeae0dc8ab8c93b40da4394ce70a2cd4627299d6f8d2cab9e1c0dd91114f4",
+      "icon": "icons/io.github.mattisklein.sekundentipp-0.2.0.png"
     },
     {
       "id": "io.github.mattisklein.zeitwerk",
-      "name": "Zeitwerk",
-      "version": "0.1.0",
+      "name": "Dawn",
+      "version": "0.2.0",
       "author": "mattisklein",
-      "description": "Gestalte Uhr, Datum und Batterie auf dem iPhone-Sperrbildschirm. Ergänze Mitteilungen um die genaue Uhrzeit. Für das Hochformat.",
+      "description": "Stelle unter Stil das Design Dawn ein oder gestalte Uhr, Datum und Akku selbst. Mit optionalen Mitteilungszeiten. Für das iPhone im Hochformat.",
       "section": "Lock Screen",
       "only": "bar",
-      "file": "packages/io.github.mattisklein.zeitwerk-0.1.0.json",
-      "sha256": "6b17f2b52d476e904a38f0c2b87a4a313665cf9ed11a65b987da2374bbb28bb0",
-      "icon": "icons/io.github.mattisklein.zeitwerk-0.1.0.png"
+      "file": "packages/io.github.mattisklein.zeitwerk-0.2.0.json",
+      "sha256": "81d238dab78e19cad5194be067c6878ab008f24d2ba6a31802d12017ddfc8a56",
+      "icon": "icons/io.github.mattisklein.zeitwerk-0.2.0.png"
     }
   ],
   "icon": "icons/source-3ab43998e7f1a290.png"

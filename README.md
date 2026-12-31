@@ -18,8 +18,10 @@ Zieh die Liste unter **Sources** nach unten, um nach Aktualisierungen zu suchen.
 | --- | --- | --- |
 | <img src="tweaks/AppInfo/icon.png" width="32" alt=""> [App-Infos](tweaks/AppInfo) | 0.2.1 | `io.github.mattisklein.appinfo` |
 | <img src="tweaks/OrbitDock/icon.png" width="32" alt=""> [OrbitDock](tweaks/OrbitDock) | 0.1.1 | `io.github.mattisklein.orbitdock` |
-| <img src="tweaks/Sekundentipp/icon.png" width="32" alt=""> [Sekundentipp](tweaks/Sekundentipp) | 0.1.0 | `io.github.mattisklein.sekundentipp` |
-| <img src="tweaks/Zeitwerk/icon.png" width="32" alt=""> [Zeitwerk](tweaks/Zeitwerk) | 0.1.0 | `io.github.mattisklein.zeitwerk` |
+| <img src="tweaks/Sekundentipp/icon.png" width="32" alt=""> [Seconds](tweaks/Sekundentipp) | 0.2.0 | `io.github.mattisklein.sekundentipp` |
+| <img src="tweaks/Zeitwerk/icon.png" width="32" alt=""> [Dawn](tweaks/Zeitwerk) | 0.2.0 | `io.github.mattisklein.zeitwerk` |
+
+Die bisherigen Pakete Sekundentipp und Zeitwerk heißen seit 0.2.0 Seconds und Dawn. Ihre IDs bleiben unverändert.
 
 Die [Erweiterung für LiveContainer](addons/Quellen) ist ein separates UI-Add-on für LiveContainer. Sie erscheint dort als Tab **Updates**.
 
@@ -51,15 +53,15 @@ Im Bearbeitungsmodus siehst du alle Apps auf einmal. **Bevor du OrbitDock oder J
 
 Beide Tweaks lassen sich einzeln installieren. Wenn beide aktiv sind, ist eine Wischbewegung nach oben auf einem App-Symbol für App-Infos vorgesehen, eine seitliche Bewegung im Dock für OrbitDock.
 
-### Sekundentipp
+### Seconds
 
 Tippe auf die Uhr links oben, um Sekunden einzublenden. Ein zweiter Tipp schaltet zurück. Optional wechselt die Anzeige nach 5 bis 120 Sekunden von selbst zurück. Beim Sperren endet die Sekundenanzeige.
 
-Das Symbol daneben bleibt zunächst sichtbar. **Stumm-Symbol während der Sekundenanzeige ausblenden** wirkt nur auf eine eindeutig erkannte Stumm-Glocke. Bei wenig Platz verkleinert sich die Schrift oder die Sekunden stehen in einer zweiten Zeile. Der Tweak benötigt eine sichtbare und antippbare SpringBoard-Statusleiste. In Apps mit eigener Statusleiste und auf dem Sperrbildschirm greift er nicht. Bitte teste auf deinem Gerät auch, ob iOS den Tipp an die Uhr weitergibt.
+Die Sekunden verwenden die Schrift der sichtbaren Uhr in Originalgröße. Beim Einblenden gleitet das benachbarte Symbol nach rechts. Bei einer aktiven Dynamic Island kann zusätzlich die Uhr leicht nach links rücken. Falls der Platz insgesamt fehlt, bleibt die normale Uhr stehen. Die Animation lässt sich abschalten. Der Schalter zum Ausblenden der Glocke wirkt nur auf ein erkanntes Stumm-Symbol. Die Statusleiste muss zu SpringBoard gehören und Berührungen annehmen.
 
-### Zeitwerk
+### Dawn
 
-Beim ersten Start stehen Datum, Uhr und Batterie links. Die 47 Einstellungen verteilen sich auf sechs Bereiche. Deaktiviere andere Sperrbildschirm-Uhren vor dem Test. Öffne anschließend den iPhone-Sperrbildschirm im Hochformat.
+Wähle unter **Stil → Dawn** die linksbündige Uhr mit hellem Datum und lavendelfarbenem Batteriebalken. Diese Vorlage lässt die gespeicherten Werte unberührt. **Stil → Eigene Werte** schaltet wieder auf die individuellen Regler um. Die Einstellungen für Mitteilungen funktionieren in beiden Fällen. Deaktiviere andere Sperrbildschirm-Uhren vor dem Test. Öffne anschließend den iPhone-Sperrbildschirm im Hochformat.
 
 - **Mitteilungen** ergänzt zum Beispiel „vor 40 Min. • 17:26“. Wähle Punkt, Strich oder Klammern und optional Sekunden. Schalte **Eigenes Design** aus, wenn du nur die Mitteilungszeiten verwenden willst.
 - **Aufbau** verschiebt die Gruppe über zwei Regler. Wähle links, mittig oder rechts und passe Rand und Zeilenabstand an. **Platz für Widgets lassen** begrenzt die Schriftgröße anhand der nativen Uhrfläche. Schalte die Option für besonders große Ziffern aus. Manuelle Verschiebungen können andere Elemente überdecken.
@@ -70,9 +72,9 @@ Beim ersten Start stehen Datum, Uhr und Batterie links. Die 47 Einstellungen ver
 
 **Grenzen der Testversion**
 
-Die Elemente lassen sich über die JinSB-Regler verschieben. Die Apple-Widgets, die Schnellaktionen und das Entsperren bleiben bei iOS. Zeitwerk braucht eine erkennbare und sichtbare iOS-Uhr. Ist die Datumszeile nicht eindeutig erkennbar, bleibt die iOS-Zeile stehen. Im Querformat, bei einer abgeschnittenen Uhrfläche oder nach dem Ausschalten kehrt die Originaluhr zurück.
+Die Elemente lassen sich über die JinSB-Regler verschieben. Die Apple-Widgets, die Schnellaktionen und das Entsperren bleiben bei iOS. Dawn braucht eine erkennbare und sichtbare iOS-Uhr. Ist die Datumszeile nicht eindeutig erkennbar, bleibt die iOS-Zeile stehen. Im Querformat, bei einer abgeschnittenen Uhrfläche oder nach dem Ausschalten kehrt die Originaluhr zurück.
 
-Der Zusatz neben einer Mitteilung verwendet den Zeitpunkt, den iOS im sichtbaren Kopf für sie hinterlegt. Dieser kann vom tatsächlichen Empfang abweichen. Fehlt Platz oder ein eindeutiger Wert, bleibt die relative Zeit allein stehen. Zeitwerk fragt keine Meldungstexte ab. Nach einem Wechsel der Mitteilungen kann die Ergänzung kurz verzögert erscheinen.
+Der Zusatz neben einer Mitteilung verwendet den Zeitpunkt, den iOS im sichtbaren Kopf für sie hinterlegt. Dieser kann vom tatsächlichen Empfang abweichen. Fehlt Platz oder ein eindeutiger Wert, bleibt die relative Zeit allein stehen. Dawn fragt keine Meldungstexte ab. Nach einem Wechsel der Mitteilungen kann die Ergänzung kurz verzögert erscheinen.
 
 ## Teststand
 

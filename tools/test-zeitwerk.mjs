@@ -55,14 +55,16 @@ function setup(opts={}) {
     return v
   }
   const win=view('window',[0,0,402,874])
-  const hostView=view('SBFLockScreenDateView',[10,60,382,430])
+  const hostType=opts.modern?'CSProminentDisplayView':'SBFLockScreenDateView'
+  const hostView=view(hostType,[10,60,382,430])
   win.addSubview_(hostView)
-  const clock=view('nativeTime',[36,60,310,120],hostView)
+  const clock=view('nativeTime',[36,60,310,opts.modern?268:120],hostView)
   clock.data.hidden=!!opts.hidden
   const date=opts.noDate ? null : view('nativeDate',[40,31,302,26],hostView)
   const widgets=view('widgets',[20,202,330,62],hostView)
   if(!opts.fallback)hostView.timeView=()=>clock
-  if(date)hostView.dateSubtitleView=()=>date
+  if(date)hostView[opts.modern?'subtitleView':'dateSubtitleView']=()=>date
+  hostView.usesEditingLayout=()=>!!status.editing
   const singleton=fields=>object({sharedInstance:()=>object(fields)})
   const phone=object({isBatteryMonitoringEnabled:()=>status.monitoring,setBatteryMonitoringEnabled_:b=>{status.monitoring=b},
     batteryLevel:()=>status.level,batteryState:()=>2})
@@ -84,7 +86,7 @@ function setup(opts={}) {
     device:{duo:false,model:'iPhone'},pref:k=>settings[k],log:m=>logs.push(m),
     Date:class extends Date { constructor(...args){super(...(args.length?args:[status.now]))} static now(){return status.now} },
     cls:k=>k in types?types[k]:{alloc:()=>view(k)},
-    views:k=>{queries.push(k);return k==='SBFLockScreenDateView'?[hostView]:k==='CSProminentTimeView'?[clock]:[]},
+    views:k=>{queries.push(k);return k===hostType?[hostView]:k==='CSProminentTimeView'?[clock]:[]},
     whenGone:(...a)=>cleanup.push(a), after:(delay,fn)=>pending.push({delay,fn}),
     hook:(k,s,fn)=>{globals.move=fn;return true}, onSwitch:f=>globals.switch=f,onPrefs:f=>globals.prefs=f
   })
@@ -206,4 +208,24 @@ test('a clipping ancestor never leaves the user without the system clock',()=>{
   a.hostView.data.frame[3]=430
   a.tick()
   assert(a.clock.data.hidden && a.labels().length===3)
+})
+
+test('modern prominent display, unmodified custom values and no clock in the editor',()=>{
+  const a=setup({modern:true,prefs:{design:'Dawn',align:'Rechts',caption:'Eigene Zeile'}})
+  const [time,date]=a.labels()
+  assert(time.textAlignment===0 && date.textAlignment===0)
+  assert.equal(time.frame[0],32);assert.equal(date.frame[0],32)
+  assert.equal(time.font.size,122)
+  assert.equal(date.text,'Donnerstag, 31. Dezember')
+  assert(date.frame[1]<120 && time.frame[1]<170)
+  assert(a.date.data.hidden)
+  assert.equal(a.labels().length,2)
+  assert(a.items('UIView').some(v=>v.data.frame[2]===152 && v.data.frame[3]===4))
+  a.change({design:'Eigene Werte'})
+  assert.equal(a.labels()[0].textAlignment,2)
+  assert.equal(a.labels()[1].text,'Donnerstag, 31. Dezember · Eigene Zeile')
+  a.status.editing=true;a.tick()
+  assert(!a.clock.data.hidden && !a.date.data.hidden)
+  a.status.editing=false;a.tick()
+  assert(a.date.data.hidden && a.clock.data.hidden)
 })
