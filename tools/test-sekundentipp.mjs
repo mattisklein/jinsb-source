@@ -84,16 +84,16 @@ function setup({text='21:43',identifier='bell.slash.fill',kind='STUIStatusBarStr
   }
   return {win,bar,bell,clock,button,buttons,face,clip,display,tap,tick,labels,switched,prefs,settings,registered,
     timers,queued,fallbacks,calls,scans:()=>scans,lock:v=>{locked=v},ui,
-    unrelated:()=>hook(ui('UIActivityIndicatorView',{tag:17388042}),()=>calls.push('forward')),
+    unrelated:()=>hook(ui('UIRefreshControl',{tag:17388043}),()=>calls.push('forward')),
     replace:()=>{clock.removeFromSuperview();const replacement=ui(kind,{text:'21:43',frame:[49,21,46,22]});bar.addSubview_(replacement);clocks.push(replacement);return replacement}}
 }
 
 test('Seconds stays in SpringBoard under its independent id and uses an independent receiver',()=>{
-  assert.equal(meta.id,'io.github.mattisklein.seconds');assert.equal(meta.version,'0.2.1')
+  assert.equal(meta.id,'io.github.mattisklein.seconds.bar');assert.equal(meta.version,'0.2.2')
   assert.equal(meta.name,'Seconds');assert.equal(meta.app,undefined)
   assert.equal(meta.prefs.find(v=>v.key==='hideSilent').default,false)
   const a=setup()
-  assert.deepEqual(a.registered,['UIActivityIndicatorView.startAnimating'])
+  assert.deepEqual(a.registered,['UIRefreshControl.endRefreshing'])
   assert.deepEqual(a.labels(),[]);assert.equal(a.buttons().length,1)
   a.unrelated();assert.deepEqual(a.calls,['forward'])
 })
@@ -229,4 +229,18 @@ test('clock replacement and rotation remeasure one target and restore detached n
   assert.ok(!replacement.f.hidden);assert.equal(a.buttons().length,0)
   assert.equal(shift(a.bell),0)
   assert.ok(a.fallbacks.some(([,s])=>s==='removeFromSuperview'))
+})
+test('fractional icon positions and wide digits keep seconds visible after rollover',()=>{
+  const a=setup({text:'21:59',rect:[31.5,21,49,22],secondary:[83.1,25,15.7,14],secondsWidth:27.2})
+  a.tap()
+  for(let i=0;i<60;i++){
+    const x=31+(i%11)/7,w=48+(i%3)/3,l=83+(i%5)/6,sw=15+0.33*(i%4)
+    a.clock.f.frame=[x,21,w,22];a.bell.f.frame=[l,25,sw,14]
+    a.clock.f.text='22:'+('0'+i).slice(-2)
+    a.tick()
+    assert.equal(a.labels().length,1,'minute '+i)
+    assert.equal(a.display().f.font,a.face)
+    assert(l+sw+shift(a.bell)<=l+sw+x-18+0.001)
+    assert(x+shift(a.clock)+w+a.clip().f.frame[2]<=l+shift(a.bell)-1.999)
+  }
 })

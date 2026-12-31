@@ -38,15 +38,15 @@
       "icon": "icons/io.github.mattisklein.orbitdock-0.1.1.png"
     },
     {
-      "id": "io.github.mattisklein.seconds",
+      "id": "io.github.mattisklein.seconds.bar",
       "name": "Seconds",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "author": "mattisklein",
       "description": "Tippe links oben auf die Uhr. Die Sekunden gleiten in der Originalschrift daneben. Das Nachbarsymbol rückt bei Bedarf zur Seite. Ein zweiter Tipp stellt die ursprüngliche Anzeige wieder her.",
       "section": "Status Bar",
-      "file": "packages/io.github.mattisklein.seconds-0.2.1.json",
-      "sha256": "b1cb0cf9cce7433ef65c837338e9c00d21f60bf3878bd8d5c640259796430dd4",
-      "icon": "icons/io.github.mattisklein.seconds-0.2.1.png"
+      "file": "packages/io.github.mattisklein.seconds.bar-0.2.2.json",
+      "sha256": "97a5d5a758e55ad895de4105852aeca86101e07846f851a258ccc60fcb61e5f2",
+      "icon": "icons/io.github.mattisklein.seconds.bar-0.2.2.png"
     }
   ],
   "icon": "icons/source-3ab43998e7f1a290.png"

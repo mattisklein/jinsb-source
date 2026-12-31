@@ -18,12 +18,12 @@ Zieh die Liste unter **Sources** nach unten, um nach Aktualisierungen zu suchen.
 | --- | --- | --- |
 | <img src="tweaks/AppInfo/icon.png" width="32" alt=""> [App-Infos](tweaks/AppInfo) | 0.2.1 | `io.github.mattisklein.appinfo` |
 | <img src="tweaks/OrbitDock/icon.png" width="32" alt=""> [OrbitDock](tweaks/OrbitDock) | 0.1.1 | `io.github.mattisklein.orbitdock` |
-| <img src="tweaks/Sekundentipp/icon.png" width="32" alt=""> [Seconds](tweaks/Sekundentipp) | 0.2.1 | `io.github.mattisklein.seconds` |
+| <img src="tweaks/Sekundentipp/icon.png" width="32" alt=""> [Seconds](tweaks/Sekundentipp) | 0.2.2 | `io.github.mattisklein.seconds.bar` |
 | <img src="tweaks/Zeitwerk/icon.png" width="32" alt=""> [Dawn](tweaks/Zeitwerk) | 0.2.3 | `io.github.mattisklein.dawn.display` |
 
-**Umstieg auf Seconds 0.2.1 und Dawn 0.2.3**
+**Umstieg auf Seconds 0.2.2 und Dawn 0.2.3**
 
-JinSB kann in einer laufenden Sitzung nach einem Update noch die frühere Version verwenden. Deshalb haben Seconds und Dawn eigene Paket-IDs. Schalte die bisherigen Pakete Sekundentipp, Zeitwerk, Seconds 0.2.0 oder Dawn bis 0.2.2 vor der Installation aus. Die Einstellungen der alten Pakete werden nicht übernommen.
+JinSB kann in einer laufenden Sitzung nach einem Update noch die frühere Version verwenden. Deshalb haben Seconds und Dawn eigene Paket-IDs. Schalte die bisherigen Pakete Sekundentipp, Zeitwerk, Seconds bis 0.2.1 oder Dawn bis 0.2.2 vor der Installation aus. Die Einstellungen der alten Pakete werden nicht übernommen.
 
 Die [Erweiterung für LiveContainer](addons/Quellen) ist ein separates UI-Add-on für LiveContainer. Sie erscheint dort als Tab **Updates**.
 

@@ -1,17 +1,17 @@
-// Seconds 0.2 · append a separately measured seconds run to the real clock.
+// Seconds 0.2.2 · append a separately measured seconds run to the real clock.
 // Never rewrite, hide or scale the original time. No frame or constraint edits
 // to either native view. Temporary visual offsets expire on their own.
 (() => {
   'use strict';
   const clockTypes=['STUIStatusBarStringView','_UIStatusBarStringView'].filter(k=>!!cls(k));
   if (!clockTypes.length) return;
-  const action='startAnimating', tag=17388042;
+  const action='endRefreshing', tag=17388043;
   const same=(a,b)=>!!a && !!b && (a===b || a.isEqual_(b));
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   const label=cls('UILabel'), animation=cls('CABasicAnimation');
   const moveKey='io.github.mattisklein.seconds.offset', glideKey=moveKey+'.glide';
   const duration=0.25, scale=Math.max(1,Number(typeof device==='object' && device.scale)||2);
-  const ceil=n=>Math.ceil(n*scale)/scale;
+  const ceil=n=>Math.ceil(n*scale-1e-7)/scale;
   const valid=r=>Array.isArray(r) && r.length===4 && r.every(Number.isFinite) && r[2]>0 && r[3]>0;
   let active=true, seconds=false, expires=0, cancel=null, serial=0;
   let attached=null, hiddenBell=null, run=null, effect=0;
@@ -220,12 +220,18 @@
     const join=start+m.base;
     const gap=icon?clamp(icon.l-join,2,5):0;
     const needed=join+m.width+gap+(icon?icon.w:0);
-    const clockX=-ceil(Math.max(0,needed-right));
+    // Round the available icon travel down FIRST. Independent upwards
+    // rounding of the two translations used to reject otherwise valid
+    // layouts by one physical pixel at certain minute boundaries.
+    const maxMove=icon ? Math.floor((right-icon.l-icon.w)*scale+1e-7)/scale : 0;
+    if (maxMove<0) return null;
+    const edge=icon ? icon.l+icon.w+maxMove : right;
+    const clockX=-ceil(Math.max(0,needed-edge));
     if (start+clockX<left-0.01) {
       note('Zu wenig Platz für Sekunden ('+[left,right,start,needed,m.width].map(Math.round).join('/')+').');
       return null;
     }
-    const iconX=icon?ceil(Math.max(0,join+clockX+m.width+gap-icon.l)):0;
+    const iconX=icon?Math.min(maxMove,ceil(Math.max(0,join+clockX+m.width+gap-icon.l))):0;
     if (icon && icon.l+icon.w+iconX>right+0.01) return null;
     const cy=paddedCenter(y,h,m.line,c.parsed.extra);
     const tapH=Math.min(44,c.H);
@@ -264,7 +270,8 @@
     animate(clip,glideKey,'bounds.size.width',open?0:width,open?width:0,duration,false);
     animate(clip,moveKey,'position.x',open?-delta+width/2:0,open?0:-delta+width/2,duration,true);
     animate(display,glideKey,'position.x',open?-width:0,open?0:-width,duration,true);
-    if (!open) {
+    if (open) animate(clip,moveKey+'.fade','opacity',0,1,duration,false);
+    else {
       clip.setAlpha_(0);
       animate(clip,moveKey+'.fade','opacity',1,0,duration,false);
     }
@@ -300,7 +307,7 @@
   }
   function off() {seconds=false;expires=0;unmount();}
   function makeControls() {
-    receiver=cls('UIActivityIndicatorView').alloc().initWithActivityIndicatorStyle_(100);
+    receiver=cls('UIRefreshControl').alloc().initWithFrame_([0,0,1,1]);
     receiver.setTag_(tag);
     button=cls('UIButton').alloc().initWithFrame_([0,0,1,1]);
     button.setTag_(tag);button.setIsAccessibilityElement_(true);
@@ -396,7 +403,7 @@
     deadline();update();schedule();
   }
   makeControls();
-  if (!hook('UIActivityIndicatorView',action,(obj,original)=>{
+  if (!hook('UIRefreshControl',action,(obj,original)=>{
     if (!active || obj.tag()!==tag || !same(obj,receiver)) return original();
     try {tap();} catch (_) {off();schedule();}
   })) return;
