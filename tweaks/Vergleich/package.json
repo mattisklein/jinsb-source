@@ -1,0 +1,15 @@
+{
+  "id": "io.github.mattisklein.vergleich",
+  "name": "Vergleich",
+  "version": "0.1.0",
+  "author": "mattisklein",
+  "app": "com.apple.mobileslideshow",
+  "section": "Fotos",
+  "description": "Vergleiche zwei geöffnete Fotos nebeneinander und zoome oder verschiebe beide synchron. Alternativ ein selbst kopiertes Foto einsetzen. Der Stern merkt ein Bild für die nächste Runde.",
+  "prefs": [
+    { "kind": "note", "title": "Öffne in Fotos ein Einzelbild und tippe auf „A wählen“. Blättere zum zweiten Bild und tippe auf „B wählen“. Die Bilder müssen als große, mittige Bildansichten vorliegen." },
+    { "kind": "note", "title": "Kein Einzelbild erkannt? Tippe in Fotos auf Teilen → Foto kopieren und dann im Hinweis auf „Kopiertes Foto einsetzen“. Nur dieser Knopf fragt die Zwischenablage nach einem Bild." },
+    { "kind": "note", "title": "Ziehe mit zwei Fingern zum Zoomen, mit einem zum Verschieben. Doppeltippen wechselt zwischen einfacher und dreifacher Ansicht. Der Stern macht das gewählte Bild zum nächsten A." },
+    { "kind": "note", "title": "Verglichen werden die geladenen Vorschauen oder von dir eingesetzte Bilder. Der Stern ändert keine Favoriten in Fotos. Schließen oder Verlassen der App verwirft die Auswahl." }
+  ]
+}

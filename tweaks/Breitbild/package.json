@@ -1,0 +1,14 @@
+{
+  "id": "io.github.mattisklein.breitbild",
+  "name": "Breitbild",
+  "version": "0.1.0",
+  "author": "mattisklein",
+  "description": "Dreht den nativen Safari-Vollbildplayer mit dem iPhone und fordert beim Schließen die bisherige Ausrichtung wieder an. Die Ausrichtungssperre im Kontrollzentrum bleibt unverändert.",
+  "section": "Safari",
+  "app": "com.apple.mobilesafari",
+  "prefs": [
+    { "kind": "note", "title": "In Safari ein Video mit dem Vollbildknopf des iOS-Players öffnen. Eingebettete Videos und Bild-in-Bild bleiben unverändert." },
+    { "kind": "choice", "key": "mode", "title": "Im Vollbild", "options": ["Mitdrehen", "Direkt quer"], "default": "Mitdrehen" },
+    { "kind": "note", "title": "Bei gesperrter Drehung meldet iOS eventuell keine Lageänderung. „Direkt quer“ fordert beim Öffnen sofort Querformat an. iOS entscheidet, welche Drehung möglich ist." }
+  ]
+}

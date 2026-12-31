@@ -1,0 +1,15 @@
+{
+  "id": "io.github.mattisklein.zwischenzeit",
+  "name": "Zwischenzeit",
+  "version": "0.1.0",
+  "author": "mattisklein",
+  "description": "Zeigt die voraussichtliche Endzeit neben laufenden Timern in Apples Uhr-App. Tippe auf einen Timer für die Detailansicht.",
+  "section": "Uhr",
+  "app": "com.apple.mobiletimer",
+  "prefs": [
+    { "kind": "note", "title": "In JinSB unter Apps die Uhr auswählen. In der Uhr den Tab „Timer“ öffnen und einen laufenden Timer antippen." },
+    { "kind": "switch", "key": "seconds", "title": "Endzeit mit Sekunden anzeigen", "default": false },
+    { "kind": "note", "title": "Endzeit ≈ Ortszeit plus sichtbare Restzeit. Die Anzeige kann um etwa eine Sekunde abweichen. +1 bedeutet morgen. Sie erscheint nach einem erkannten Sekundenschritt und verschwindet bei einer Pause nach spätestens etwa 1,5 Sekunden." },
+    { "kind": "note", "title": "Benötigt eine sichtbare Zeit mit Sekunden als Text, Taste oder auslesbaren Bedienungshilfen-Wert einer Timerzeile. Rein grafische Anzeigen ohne Zeitangabe bleiben unverändert." }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "mattisklein · JinSB",
-  "description": "Testversionen von App-Infos und OrbitDock für JinSB. Beide Tweaks erscheinen als eigenständige Pakete.",
+  "description": "Einzeln installierbare Testversionen für Homescreen, Dock, Safari, Uhr und Fotos. App-Tweaks in JinSB unter Apps aktivieren.",
   "packages": [
     {
       "id": "io.github.mattisklein.appinfo",
@@ -14,6 +14,18 @@
       "icon": "icons/io.github.mattisklein.appinfo-0.2.0.png"
     },
     {
+      "id": "io.github.mattisklein.breitbild",
+      "name": "Breitbild",
+      "version": "0.1.0",
+      "author": "mattisklein",
+      "description": "Dreht den nativen Safari-Vollbildplayer mit dem iPhone und fordert beim Schließen die bisherige Ausrichtung wieder an. Die Ausrichtungssperre im Kontrollzentrum bleibt unverändert.",
+      "section": "Safari",
+      "app": "com.apple.mobilesafari",
+      "file": "packages/io.github.mattisklein.breitbild-0.1.0.json",
+      "sha256": "18967b37350c3391ac92498ef096aac371e62f989a0c3d84b2cc44d62643302f",
+      "icon": "icons/io.github.mattisklein.breitbild-0.1.0.png"
+    },
+    {
       "id": "io.github.mattisklein.orbitdock",
       "name": "OrbitDock",
       "version": "0.1.1",
@@ -24,6 +36,30 @@
       "file": "packages/io.github.mattisklein.orbitdock-0.1.1.json",
       "sha256": "14771110a56bc75ae4ea686e29417882946620df8d3503421c6254df3839c35c",
       "icon": "icons/io.github.mattisklein.orbitdock-0.1.1.png"
+    },
+    {
+      "id": "io.github.mattisklein.vergleich",
+      "name": "Vergleich",
+      "version": "0.1.0",
+      "author": "mattisklein",
+      "description": "Vergleiche zwei geöffnete Fotos nebeneinander und zoome oder verschiebe beide synchron. Alternativ ein selbst kopiertes Foto einsetzen. Der Stern merkt ein Bild für die nächste Runde.",
+      "section": "Fotos",
+      "app": "com.apple.mobileslideshow",
+      "file": "packages/io.github.mattisklein.vergleich-0.1.0.json",
+      "sha256": "e3b679c466412d8f1499766c27ccd4b0da38c45e7aebba420a358b3e5e04ccc1",
+      "icon": "icons/io.github.mattisklein.vergleich-0.1.0.png"
+    },
+    {
+      "id": "io.github.mattisklein.zwischenzeit",
+      "name": "Zwischenzeit",
+      "version": "0.1.0",
+      "author": "mattisklein",
+      "description": "Zeigt die voraussichtliche Endzeit neben laufenden Timern in Apples Uhr-App. Tippe auf einen Timer für die Detailansicht.",
+      "section": "Uhr",
+      "app": "com.apple.mobiletimer",
+      "file": "packages/io.github.mattisklein.zwischenzeit-0.1.0.json",
+      "sha256": "93dbea10f5691514a8e60193e53a3db37a3e9101bd2b35ab3b90496b14da83d9",
+      "icon": "icons/io.github.mattisklein.zwischenzeit-0.1.0.png"
     }
   ],
   "icon": "icons/source-3ab43998e7f1a290.png"

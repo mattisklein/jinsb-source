@@ -1,6 +1,6 @@
 # <img src="icon.png" width="48" alt=""> mattisklein · JinSB
 
-Öffentliche Testquelle für zwei unabhängig installierbare Tweaks.
+Öffentliche Testquelle für unabhängig installierbare Tweaks.
 
 ## Quelle hinzufügen
 
@@ -18,6 +18,9 @@ Zieh die Liste unter **Sources** nach unten, um nach Aktualisierungen zu suchen.
 | --- | --- | --- |
 | <img src="tweaks/AppInfo/icon.png" width="32" alt=""> [App-Infos](tweaks/AppInfo) | 0.2.0 | `io.github.mattisklein.appinfo` |
 | <img src="tweaks/OrbitDock/icon.png" width="32" alt=""> [OrbitDock](tweaks/OrbitDock) | 0.1.1 | `io.github.mattisklein.orbitdock` |
+| <img src="tweaks/Breitbild/icon.png" width="32" alt=""> [Breitbild](tweaks/Breitbild) | 0.1.0 | `io.github.mattisklein.breitbild` |
+| <img src="tweaks/Zwischenzeit/icon.png" width="32" alt=""> [Zwischenzeit](tweaks/Zwischenzeit) | 0.1.0 | `io.github.mattisklein.zwischenzeit` |
+| <img src="tweaks/Vergleich/icon.png" width="32" alt=""> [Vergleich](tweaks/Vergleich) | 0.1.0 | `io.github.mattisklein.vergleich` |
 
 ### App-Infos
 
@@ -45,7 +48,32 @@ Im Bearbeitungsmodus siehst du alle Apps auf einmal. **Bevor du OrbitDock oder J
 
 Beide Tweaks lassen sich einzeln installieren. Wenn beide aktiv sind, ist eine Wischbewegung nach oben auf einem App-Symbol für App-Infos vorgesehen, eine seitliche Bewegung im Dock für OrbitDock.
 
-### Teststand
+## Tweaks für einzelne Apps
+
+Installiere das gewünschte Paket unter **Sources**. Wähle anschließend im Bereich **Apps** von JinSB die jeweilige App aus und aktiviere den Tweak mit **Inject**. Lass JinSB im Hintergrund geöffnet. Nach dem vollständigen Beenden der Ziel-App ist dieser Schritt erneut nötig. Siehe hierzu die [Anleitung von JinSB](https://github.com/34306/jinsb#tweaks-for-apps).
+
+### Breitbild · Safari
+
+1. Öffne in Safari ein Video im nativen iOS-Vollbildplayer und drehe das iPhone. Im Modus **Mitdrehen** folgt die Fensteransicht der von iOS gemeldeten Gerätelage.
+2. Wenn die Ausrichtungssperre eine Lageänderung unterdrückt, probiere **Direkt quer**. Dann fordert Breitbild beim Öffnen sofort Querformat an.
+3. Schließe das Video. Hat der Tweak eine Drehung angefordert, fragt er für dasselbe Fenster wieder die ursprüngliche Ausrichtung an.
+
+iOS entscheidet, welche Drehungen möglich sind. Die Einstellung im Kontrollzentrum bleibt unverändert. Eingebettete Videos, Bild-in-Bild, eigene HTML-Player und andere Apps sind ausgenommen.
+
+### Zwischenzeit · Uhr
+
+Starte einen Timer und tippe ihn an. Sobald die sichtbare Restzeit herunterzählt, erscheint die geschätzte Enduhrzeit. **+1** steht für morgen. Sekunden sind optional. Prüfe auch das Pausieren, Fortsetzen und Verlängern. Bei mehreren Timern hängt die Anzeige vom Platz in der jeweiligen Zeile ab. Die Timer selbst bleiben unverändert.
+
+Der Tweak braucht sichtbare, lesbare Zeitwerte in der Uhr-App. Zeichnet die App die Ziffern ohne zugänglichen Text, bleibt die Anzeige aus.
+
+### Vergleich · Fotos
+
+1. Öffne ein einzelnes Foto und tippe auf **A wählen**. Blättere zum zweiten Bild und tippe auf **B wählen**.
+2. Wenn die Bildansicht nicht erkannt wird, nutze in Fotos **Teilen → Foto kopieren** und wähle im Hinweis **Kopiertes Foto einsetzen**. Nur dieser Knopf fordert ein Bild aus der Zwischenablage an.
+3. Ziehe zwei Finger auseinander oder tippe doppelt zum Zoomen. Ziehe mit einem Finger, um beide Ansichten zusammen zu verschieben. **1×** setzt den Ausschnitt zurück.
+4. Über den Stern behältst du das bessere Bild für die nächste Runde. Die Vergleiche nutzen die geladenen Vorschauen oder von dir eingesetzte Bilder. Die Auswahl ist temporär und ändert weder Originale noch Favoriten der Mediathek.
+
+## Teststand
 
 Die automatisierten Tests simulieren die Oberfläche. Das Aussehen des Glases, das Verhalten der Gesten und die Verfügbarkeit einzelner Aktionen müssen auf dem jeweiligen iPhone geprüft werden. Für Rückmeldungen helfen Gerätemodell, iOS-Version, JinSB-Version und die beobachtete Reaktion auf die Geste.
 
