@@ -1,4 +1,4 @@
-// Dawn 0.2.0 · local, noninteractive clock and notification header views.
+// Dawn 0.2.1 · local, noninteractive clock and notification header views.
 // Keep the original views in their own hierarchy and let iOS lay them out.
 (() => {
   'use strict';
@@ -825,8 +825,9 @@
     tick();
   });
   // Only watch attachment of the date view, never per-frame UIKit layout.
-  if (cls('SBFLockScreenDateView')) {
-    try { hook('SBFLockScreenDateView','didMoveToWindow',(_,orig) => { orig(); changed(); }); } catch (_) {}
+  const viewType = cls('CSProminentDisplayView') ? 'CSProminentDisplayView' : 'SBFLockScreenDateView';
+  if (cls(viewType)) {
+    try { hook(viewType,'didMoveToWindow',(_,orig) => { orig(); changed(); }); } catch (_) {}
   }
   tick();
 })();

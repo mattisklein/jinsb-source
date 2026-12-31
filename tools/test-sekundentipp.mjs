@@ -84,16 +84,16 @@ function setup({text='21:43',identifier='bell.slash.fill',kind='STUIStatusBarStr
   }
   return {win,bar,bell,clock,button,buttons,face,clip,display,tap,tick,labels,switched,prefs,settings,registered,
     timers,queued,fallbacks,calls,scans:()=>scans,lock:v=>{locked=v},ui,
-    unrelated:()=>hook(ui('UIActivityIndicatorView',{tag:17388041}),()=>calls.push('forward')),
+    unrelated:()=>hook(ui('UIActivityIndicatorView',{tag:17388042}),()=>calls.push('forward')),
     replace:()=>{clock.removeFromSuperview();const replacement=ui(kind,{text:'21:43',frame:[49,21,46,22]});bar.addSubview_(replacement);clocks.push(replacement);return replacement}}
 }
 
-test('Seconds stays in SpringBoard under its original id and uses an independent receiver',()=>{
-  assert.equal(meta.id,'io.github.mattisklein.sekundentipp');assert.equal(meta.version,'0.2.0')
+test('Seconds stays in SpringBoard under its independent id and uses an independent receiver',()=>{
+  assert.equal(meta.id,'io.github.mattisklein.seconds');assert.equal(meta.version,'0.2.1')
   assert.equal(meta.name,'Seconds');assert.equal(meta.app,undefined)
   assert.equal(meta.prefs.find(v=>v.key==='hideSilent').default,false)
   const a=setup()
-  assert.deepEqual(a.registered,['UIActivityIndicatorView.stopAnimating'])
+  assert.deepEqual(a.registered,['UIActivityIndicatorView.startAnimating'])
   assert.deepEqual(a.labels(),[]);assert.equal(a.buttons().length,1)
   a.unrelated();assert.deepEqual(a.calls,['forward'])
 })

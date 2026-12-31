@@ -1,7 +1,7 @@
 {
-  "id": "io.github.mattisklein.sekundentipp",
+  "id": "io.github.mattisklein.seconds",
   "name": "Seconds",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "mattisklein",
   "section": "Status Bar",
   "description": "Tippe links oben auf die Uhr. Die Sekunden gleiten in der Originalschrift daneben. Das Nachbarsymbol rückt bei Bedarf zur Seite. Ein zweiter Tipp stellt die ursprüngliche Anzeige wieder her.",

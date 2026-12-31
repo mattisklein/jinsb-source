@@ -14,6 +14,18 @@
       "icon": "icons/io.github.mattisklein.appinfo-0.2.1.png"
     },
     {
+      "id": "io.github.mattisklein.dawn",
+      "name": "Dawn",
+      "version": "0.2.1",
+      "author": "mattisklein",
+      "description": "Stelle unter Stil das Design Dawn ein oder gestalte Uhr, Datum und Akku selbst. Mit optionalen Mitteilungszeiten. Für das iPhone im Hochformat.",
+      "section": "Lock Screen",
+      "only": "bar",
+      "file": "packages/io.github.mattisklein.dawn-0.2.1.json",
+      "sha256": "d55943c31e2ca7f8c3c7142fe15d6900133697eba40771b0bf02e4688cfed3cf",
+      "icon": "icons/io.github.mattisklein.dawn-0.2.1.png"
+    },
+    {
       "id": "io.github.mattisklein.orbitdock",
       "name": "OrbitDock",
       "version": "0.1.1",
@@ -26,27 +38,15 @@
       "icon": "icons/io.github.mattisklein.orbitdock-0.1.1.png"
     },
     {
-      "id": "io.github.mattisklein.sekundentipp",
+      "id": "io.github.mattisklein.seconds",
       "name": "Seconds",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "author": "mattisklein",
       "description": "Tippe links oben auf die Uhr. Die Sekunden gleiten in der Originalschrift daneben. Das Nachbarsymbol rückt bei Bedarf zur Seite. Ein zweiter Tipp stellt die ursprüngliche Anzeige wieder her.",
       "section": "Status Bar",
-      "file": "packages/io.github.mattisklein.sekundentipp-0.2.0.json",
-      "sha256": "2dfdeae0dc8ab8c93b40da4394ce70a2cd4627299d6f8d2cab9e1c0dd91114f4",
-      "icon": "icons/io.github.mattisklein.sekundentipp-0.2.0.png"
-    },
-    {
-      "id": "io.github.mattisklein.zeitwerk",
-      "name": "Dawn",
-      "version": "0.2.0",
-      "author": "mattisklein",
-      "description": "Stelle unter Stil das Design Dawn ein oder gestalte Uhr, Datum und Akku selbst. Mit optionalen Mitteilungszeiten. Für das iPhone im Hochformat.",
-      "section": "Lock Screen",
-      "only": "bar",
-      "file": "packages/io.github.mattisklein.zeitwerk-0.2.0.json",
-      "sha256": "81d238dab78e19cad5194be067c6878ab008f24d2ba6a31802d12017ddfc8a56",
-      "icon": "icons/io.github.mattisklein.zeitwerk-0.2.0.png"
+      "file": "packages/io.github.mattisklein.seconds-0.2.1.json",
+      "sha256": "b1cb0cf9cce7433ef65c837338e9c00d21f60bf3878bd8d5c640259796430dd4",
+      "icon": "icons/io.github.mattisklein.seconds-0.2.1.png"
     }
   ],
   "icon": "icons/source-3ab43998e7f1a290.png"

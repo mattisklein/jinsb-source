@@ -5,7 +5,7 @@
   'use strict';
   const clockTypes=['STUIStatusBarStringView','_UIStatusBarStringView'].filter(k=>!!cls(k));
   if (!clockTypes.length) return;
-  const action='stopAnimating', tag=17388041;
+  const action='startAnimating', tag=17388042;
   const same=(a,b)=>!!a && !!b && (a===b || a.isEqual_(b));
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
   const label=cls('UILabel'), animation=cls('CABasicAnimation');
@@ -205,9 +205,14 @@
     return {line,base:Math.min(c.rect[2],base),width:ceil(Math.max(actual,sample)+1/scale),
       spoken:p.start+p.sep+sec+p.suffix+(p.extra?', '+p.extra:'')};
   }
+  let lastIssue='';
+  function note(issue) {
+    if (lastIssue!==issue && typeof log==='function') log('Seconds: '+issue);
+    lastIssue=issue;
+  }
   function plan(c,now) {
     const m=metrics(c,now);
-    if (!m) return null;
+    if (!m) {note('Schrift nicht messbar.');return null;}
     const [x,y,w,h]=c.rect, {left,right,icon,hide}=room(c);
     const align=get(c.v,'textAlignment');
     const extra=w-m.base;
@@ -216,7 +221,10 @@
     const gap=icon?clamp(icon.l-join,2,5):0;
     const needed=join+m.width+gap+(icon?icon.w:0);
     const clockX=-ceil(Math.max(0,needed-right));
-    if (start+clockX<left-0.01) return null;
+    if (start+clockX<left-0.01) {
+      note('Zu wenig Platz für Sekunden ('+[left,right,start,needed,m.width].map(Math.round).join('/')+').');
+      return null;
+    }
     const iconX=icon?ceil(Math.max(0,join+clockX+m.width+gap-icon.l)):0;
     if (icon && icon.l+icon.w+iconX>right+0.01) return null;
     const cy=paddedCenter(y,h,m.line,c.parsed.extra);
@@ -358,7 +366,7 @@
       const c=find();
       if (!c) {unmount();return;}
       draw(c,now);
-    } catch (_) {off();}
+    } catch (_) {note('Diese Statusleiste wird nicht unterstützt.');off();}
   }
   function schedule() {
     const id=++serial;
