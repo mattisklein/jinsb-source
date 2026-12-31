@@ -1,0 +1,16 @@
+{
+  "id": "io.github.mattisklein.zeitfenster",
+  "name": "Passt noch rein?",
+  "version": "0.1.0",
+  "author": "mattisklein",
+  "description": "Setze in der Spotify-Warteschlange eine Abfahrtszeit. Eine Linie zeigt, bis wohin die sichtbaren Titel voraussichtlich passen.",
+  "section": "Spotify",
+  "app": "com.spotify.client",
+  "prefs": [
+    { "kind": "note", "title": "Scrolle in Spotify ganz nach oben in der Warteschlange. Tippe auf „Abfahrt wählen“. Die Zeit gilt bis zum nächsten Erreichen der gewählten Uhrzeit." },
+    { "kind": "note", "title": "Fehlen in Spotify Zeitangaben, kannst du in der Warteschlange eine Schätzung einschalten. Ein ≈ kennzeichnet sie. Angaben in Minuten und Sekunden." },
+    { "kind": "text", "key": "track", "title": "Ersatz für unbekannte Titellänge (m:ss)", "default": "3:30" },
+    { "kind": "text", "key": "rest", "title": "Ersatz für unbekannte Restzeit (m:ss)", "default": "2:00" },
+    { "kind": "note", "title": "Nur sichtbare Titel bei normalem Tempo. Überblendungen, Werbung und Wiederholungen sind nicht eingerechnet. Bei einer Pause gilt die Schätzung für sofortiges Fortsetzen." }
+  ]
+}

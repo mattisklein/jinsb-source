@@ -1,4 +1,4 @@
-// Breitbild · Safari only. Ask UIKit to rotate the presenting scene, never the system.
+// Breitbild · Quiche only. Ask UIKit to rotate the presenting scene, never the system.
 (() => {
   'use strict';
   function ask(obj, name, ...args) {
@@ -23,7 +23,11 @@
   function findPlayer() {
     const kinds = ['AVFullScreenViewController','AVPlayerViewController'].map(k=>cls(k)).filter(Boolean);
     if (!kinds.length) return null;
-    const windows = ask(app,'windows') || [];
+    const windows = (ask(app,'windows') || []).slice();
+    // In a browser the player can live in its own window, including one
+    // created before the host's UIKit controllers have been presented.
+    const extra = typeof views==='function' ? views('UIWindow') || [] : [];
+    for (const w of extra) if (!windows.some(a=>same(a,w))) windows.push(w);
     for (let i=windows.length-1;i>=0;i--) {
       const win=windows[i];
       if (!visible(win)) continue;
@@ -99,7 +103,7 @@
     const current=direction(scene);
     if (usable(current) && (target & (1<<current))) return;
     if (request(scene,target)) s.requested=true;
-    else log('Breitbild: Safari kann diese Drehung nicht anfordern.');
+    else log('Breitbild: Quiche kann diese Drehung nicht anfordern.');
   }
   function tick() {
     if (!active) return;

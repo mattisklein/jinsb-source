@@ -1,0 +1,14 @@
+{
+  "id": "io.github.mattisklein.nurneues",
+  "name": "Nur Neues",
+  "version": "0.1.0",
+  "author": "mattisklein",
+  "section": "X",
+  "app": "com.atebits.Tweetie2",
+  "description": "Erkennt Aktualisierungen im X-Startfeed und markiert automatisch den zuvor obersten erkennbaren Post. Mit „Zur Grenze“ springst du zum wiedergefundenen Stand.",
+  "prefs": [
+    { "kind": "note", "title": "Öffne „Für dich“ oder „Folge ich“ und aktualisiere wie gewohnt. Keine manuelle Markierung nötig. Neue Beiträge erscheinen je nach Sortierung auch unter der Linie." },
+    { "kind": "note", "title": "Scrolle, bis der alte Post wieder sichtbar wird. Erst dann ist seine Position für „Zur Grenze“ bekannt. Bei neu sortierten oder nicht erkennbaren Beiträgen kann die Linie fehlen." },
+    { "kind": "note", "title": "Nur für erkennbare Startfeeds und sichtbare Zeilen. Der letzte Stand bleibt vorübergehend im Arbeitsspeicher." }
+  ]
+}

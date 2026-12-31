@@ -40,110 +40,68 @@ function prepare(bundle = 'com.apple.mobileslideshow') {
   const win=ui('UIWindow'), media=ui('UIView'), photo=ui('UIImageView')
   win.addSubview_(media);media.addSubview_(photo)
   photo.f.frame=[0,162,390,520]; photo.f.image=image('A')
+  let locked=false
+  photo.icon=()=>({respondsToSelector_:()=>true,applicationBundleID:()=>bundle})
+  photo.isEditing=()=>false;photo.window=()=>win
   const classes={
-    UIPasteboard:{generalPasteboard:()=>{pasted++;return {image:()=>offered}}},
+    SBLockScreenManager:{sharedInstance:()=>({isUILocked:()=>locked})},
+    UIPasteboard:{generalPasteboard:()=>{pasted++;return {numberOfItems:()=>Array.isArray(offered)?offered.length:1,images:()=>offered,image:()=>offered}}},
     NSBundle:{mainBundle:()=>({bundleIdentifier:()=>bundle})},
     UIApplication:{sharedApplication:()=>({applicationState:()=>state,keyWindow:()=>activeWindow?win:null,windows:()=>[]})},
     UIColor:new Proxy({},{get:()=>()=>color}),
     UIFont:{systemFontOfSize_weight_:()=>({})}
   }
   script.runInNewContext({
-    cls:k=>classes[k]??{kind:k,alloc:()=>ui(k)},
+    views:()=>[photo],cls:k=>classes[k]??{kind:k,alloc:()=>ui(k)},
     hook:(c,s,fn)=>{hook=fn;return true},
     after:(s,fn)=>timers.push(fn),every:(s,fn)=>tick=fn,onSwitch:fn=>toggle=fn,
     whenGone:(v,s)=>registered.push(s),log:m=>errors.push(m)
   })
   const walk=v=>[v,...v.children.flatMap(walk)], root=()=>win.children.find(v=>v!==media)
   const tree=()=>root()?walk(root()):[]
-  const find=name=>tree().find(v=>v.f.accessibilityLabel===name)
+  const find=name=>walk(win).find(v=>v.f.accessibilityLabel===name)
   const tap=name=>{const b=find(name);assert.ok(b,name);hook(b.target,()=>assert.fail('wrong target'))}
   const gesture=(index,cls,props)=>{
     const g=tree().filter(v=>v.gestures.length)[index].gestures.find(g=>g.kind===cls)
     Object.assign(g.f,props);hook(g.target,()=>assert.fail('wrong target'))
   }
   function pair(w=1800,h=2400) {
-    tap('Foto A wählen');photo.f.image=image('B',w,h);tap('Foto B wählen')
+    offered=[image('A'),image('B',w,h)];tap('Fotovergleich öffnen');tap('Kopierte Fotos einsetzen')
   }
   return {win,media,photo,ui,root,tap,toggle,tick,timers,errors,image,pair,hook,find,gesture,registered,
     reads:()=>opened,pastes:()=>pasted,copy:v=>{offered=v},labels:()=>tree().map(v=>v.f.text).filter(Boolean),
     shown:()=>tree().filter(v=>v.kind==='UIImageView').map(v=>v.f),
-    background:()=>{state=2;tick()},loseWindow:()=>{activeWindow=false;tick()}}
+    background:()=>{locked=true;tick()},loseWindow:()=>{activeWindow=false;tick()}}
 }
 
-test('limited to Photos, never looks at image data until a deliberate choice',()=>{
-  assert.equal(metadata.id,'io.github.mattisklein.vergleich')
-  assert.equal(metadata.app,'com.apple.mobileslideshow')
-  assert.equal(metadata.version,'0.1.0')
-  assert.equal(prepare('com.apple.springboard').root(),undefined)
+test('only Photos on the home screen gets a launcher, no app injection or clipboard polling',()=>{
+  assert.equal(metadata.app,undefined)
+  const other=prepare('another.app')
+  assert.equal(other.find('Fotovergleich öffnen'),undefined)
   const a=prepare()
-  a.tick();a.tick()
+  a.tick();a.tap('Fotovergleich öffnen');a.tick()
+  assert.equal(a.pastes(),0)
+  a.tap('Kopierte Fotos einsetzen');assert.equal(a.pastes(),1)
+  assert.ok(a.labels().includes('Keine passenden Bilder kopiert'))
   assert.equal(a.reads(),0)
-  assert.deepEqual(a.registered,['setHidden:','removeFromSuperview'])
-  assert.deepEqual(a.labels(),['A wählen'])
+})
+test('a pair can be pasted together and the winner reused',()=>{
+  const a=prepare()
   a.pair()
   assert.deepEqual(a.shown().map(v=>v.image.name),['A','B'])
-  assert.equal(a.reads(),2)
-  assert.equal(a.errors.length,0)
-})
-
-test('same photo is rejected and stale hints do not close a newer round',()=>{
-  const a=prepare()
-  a.tap('Foto A wählen');a.tap('Foto B wählen')
-  assert.ok(a.labels().includes('Bitte ein anderes Foto öffnen'))
-  a.photo.f.image=a.image('B');a.tap('Foto B wählen')
-  a.timers.forEach(fn=>fn())
   a.tap('Foto B für nächste Runde behalten')
-  assert.deepEqual(a.shown().map(v=>v.image.name),['B'])
-  a.photo.f.image=a.image('C');a.tap('Foto B wählen')
+  a.copy(a.image('C')); a.tap('Kopierte Fotos einsetzen')
   assert.deepEqual(a.shown().map(v=>v.image.name),['B','C'])
-  a.tap('Foto A für nächste Runde behalten')
-  a.tap('Auswahl verwerfen')
-  assert.equal(a.shown().length,0)
-  assert.equal(a.photo.f.image.name,'C')
-  assert.deepEqual(a.errors,[])
+  a.background()
+  assert.equal(a.root(),undefined)
 })
-
-test('hidden, off-center, small, obscured and missing previews are ignored',()=>{
-  for(const change of [
-    a=>a.photo.f.hidden=true,a=>a.photo.f.frame=[0,250,100,100],
-    a=>a.photo.f.frame=[400,0,390,844],a=>a.photo.f.alpha=0.1,
-    a=>a.photo.f.frame=[140,370,110,110],a=>a.media.f.hidden=true,
-    a=>{const cover=a.ui('UIView');cover.f.backgroundColor={isEqual_:()=>false};a.media.addSubview_(cover)}
-  ]) {
-    const a=prepare()
-    change(a);a.tap('Foto A wählen')
-    assert.equal(a.reads(),0)
-    assert.equal(a.shown().length,0)
-    assert.ok(a.labels().some(s=>s.includes('Kein Einzelbild')))
-    a.tap('Hinweis schließen');assert.deepEqual(a.labels(),['A wählen'])
-    assert.equal(a.pastes(),0)
-  }
-  const b=prepare()
-  b.photo.f.image=null;b.tap('Foto A wählen')
-  assert.equal(b.shown().length,0)
-})
-
-test('fallback only requests the copied image after a dedicated tap for each pick',()=>{
+test('multiple items over the limit are rejected, toggling removes all controls',()=>{
   const a=prepare()
-  assert.equal(a.find('Kopiertes Foto einsetzen'),undefined)
-  a.photo.f.image=null;a.tap('Foto A wählen');a.tick()
-  assert.equal(a.pastes(),0)
-  assert.ok(a.labels().includes('Fotos → Teilen → Foto kopieren'))
-  a.tap('Kopiertes Foto einsetzen')
-  assert.equal(a.pastes(),1)
-  assert.ok(a.labels().includes('Kein kopiertes Foto verfügbar'))
-  a.copy(a.image('Urlaub'));a.tap('Kopiertes Foto einsetzen')
-  assert.deepEqual(a.shown().map(v=>v.image.name),['Urlaub'])
-  a.tap('Foto B wählen');a.tick()
-  assert.equal(a.pastes(),2)
-  a.copy(a.image('Meer'));a.tap('Kopiertes Foto einsetzen')
-  assert.deepEqual(a.shown().map(v=>v.image.name),['Urlaub','Meer'])
-  a.tap('Foto A für nächste Runde behalten');a.tap('Auswahl verwerfen')
-  a.toggle(false);a.tick()
-  assert.equal(a.pastes(),3)
-  assert.deepEqual(a.errors,[])
+  a.tap('Fotovergleich öffnen'); a.copy([1,2,3]);a.tap('Kopierte Fotos einsetzen')
+  assert.equal(a.shown().length,0)
+  a.toggle(false); assert.equal(a.root(),undefined);assert.equal(a.find('Fotovergleich öffnen'),undefined)
+  a.toggle(true);assert.ok(a.find('Fotovergleich öffnen'))
 })
-
 test('pinch, pan, double tap, clamp, reset and rotation preserve the pair',()=>{
   const a=prepare()
   a.pair()
@@ -170,22 +128,4 @@ test('pinch, pan, double tap, clamp, reset and rotation preserve the pair',()=>{
   a.tap('Vergleich schließen')
   assert.equal(a.shown().length,0)
   assert.deepEqual(a.errors,[])
-})
-
-test('unrelated UI actions pass through, disabling or leaving Photos discards all picks',()=>{
-  for(const exit of [a=>a.toggle(false),a=>a.background(),a=>a.loseWindow()]){
-    const a=prepare()
-    a.pair(3200,1200)
-    const b=a.ui('UIPageControl');b.f.tag=a.find('Zoom zurücksetzen').target.f.tag
-    let calls=0;a.hook(b,()=>calls++)
-    assert.equal(calls,1)
-    exit(a);a.tick()
-    assert.equal(a.root(),undefined)
-    assert.equal(a.win.children.length,1)
-    assert.equal(a.photo.f.image.name,'B')
-    assert.deepEqual(a.errors,[])
-  }
-  const a=prepare()
-  a.pair();a.toggle(false);a.toggle(true)
-  assert.deepEqual(a.labels(),['A wählen'])
 })

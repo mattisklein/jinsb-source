@@ -182,7 +182,8 @@
   }
   function makePanel(parent,frame) {
     // Use UIKit's dynamic glass directly. Never stack a blur or opaque fill on it.
-    const effect=get(cls('UIGlassEffect'),'effectWithStyle:',0);
+    const solid=pref('contrast')==='Hoher Kontrast';
+    const effect=!solid && get(cls('UIGlassEffect'),'effectWithStyle:',0);
     if (effect) {
       const panel=viewAt(parent,'UIVisualEffectView',frame);
       try {
@@ -195,7 +196,7 @@
       } catch (_) {}
       panel.removeFromSuperview();
     }
-    log('App-Infos: UIGlassEffect nicht verfügbar. Verwende Systemhintergrund.');
+    if (!solid) log('App-Infos: UIGlassEffect nicht verfügbar. Verwende Systemhintergrund.');
     const panel=viewAt(parent,'UIView',frame);
     round(panel,32);
     panel.setBackgroundColor_(Color.secondarySystemBackgroundColor());
@@ -289,7 +290,9 @@
     if (W<250 || H<230) return;
     const safe=get(win,'safeAreaInsets') || [0,0,0,0];
     const bottom=Math.max(14,safe[2]||0);
-    const width=Math.min(440,W-26);
+    const left=(safe[1]||0)+13, right=(safe[3]||0)+13;
+    const width=Math.floor(Math.min(440,W-left-right));
+    if (width<245) return;
     const usable=width-36;
     const ink=Color.labelColor(), secondary=Color.secondaryLabelColor();
     const accent=Color.systemBlueColor(), fill=Color.labelColor().colorWithAlphaComponent_(0.065);
@@ -297,12 +300,15 @@
     const badgeOwner=[info.app,info.icon].find(o=>supports(o,'setBadgeValue:'));
     const clearBadge=!!(badgeOwner && info.badge && info.badge!=='0');
     // Keep the title & close target fixed. Only the detail area scrolls.
-    const top=86, step=44;
+    const top=88, step=46;
+    const stacked=(k,v)=>v.length>Math.floor((width-44)/17) || (width<340 && k.length>14);
+    const extra=pairs=>pairs.reduce((a,[k,v])=>a+(stacked(k,v)?16:0),0);
     const memoryHeight=info.sizes.length ? 39 + (info.total ? 16 : 0) + step*info.sizes.length : 0;
     const rowsHeight=(info.rows.length + (clearBadge?1:0) + (info.storeURL?1:0) + (info.image?1:0))*step;
-    const contentHeight=79+64+memoryHeight+rowsHeight+19;
+    const contentHeight=79+68+memoryHeight+rowsHeight+30+extra(info.sizes)+extra(info.rows);
     const height=Math.floor(Math.min(top+contentHeight, H-bottom-Math.max(safe[0]||0,14)-8,
       H>600 ? H*0.81 : H));
+    if (height<top+80) return;
     if (!overlay) {
       overlay=cls('UIView').alloc().initWithFrame_(bounds);
       whenGone(overlay,'setHidden:',1);
@@ -315,8 +321,9 @@
     root.setBackgroundColor_(Color.blackColor().colorWithAlphaComponent_(0.18));
     const c=card={root,targets:new Map(),revision:0,height};
     button(root,bounds,'Schließen',closeCard).setAutoresizingMask_(18);
-    const {panel,content}=makePanel(root,[(W-width)/2,H-bottom-height,width,height]);
+    const {panel,content}=makePanel(root,[Math.floor(left+(W-left-right-width)/2),H-bottom-height,width,height]);
     c.panel=panel;
+    content.setClipsToBounds_(true);
     panel.setAutoresizingMask_(13);
     const image=viewAt(content,'UIImageView',[19,19,53,53]);
     image.setContentMode_(1);
@@ -336,6 +343,7 @@
     grab.setBackgroundColor_(Color.labelColor().colorWithAlphaComponent_(0.22));
     round(grab,2);
     const body=viewAt(content,'UIScrollView',[0,top,width,height-top]);
+    body.setClipsToBounds_(true);
     body.setContentSize_([width,contentHeight]);
     body.setScrollEnabled_(height-top<contentHeight);
     body.setContentInsetAdjustmentBehavior_(2);
@@ -354,25 +362,30 @@
     round(bundle,16);
     bundle.setBackgroundColor_(fill);
     text(bundle,'Bundle-ID',[14,7,usable-53,18],12,0.16,secondary);
-    text(bundle,info.id,[14,24,usable-53,25],15,0.12,ink);
+    const identifier=text(bundle,info.id,[14,24,usable-53,25],15,0.12,ink);
+    identifier.setLineBreakMode_(5);
     glyph(bundle,'doc.on.doc',[usable-34,20,18,20],accent);
-    y+=64;
+    y+=68;
     function line(label,value,custom,swatch) {
-      const b=button(body,[22,y,width-44,step],custom?label:label+' kopieren',custom || (()=>copy(label==='Kennzeichen' ? info.badge : value,label)));
+      const two=!custom && stacked(label,value);
+      const rowHeight=step+(two?16:0);
+      const b=button(body,[22,y,width-44,rowHeight],custom?label:label+' kopieren',custom || (()=>copy(label==='Kennzeichen' ? info.badge : value,label)));
       const w=width-44;
-      viewAt(b,'UIView',[0,step-0.5,w,0.5]).setBackgroundColor_(Color.separatorColor());
+      const divider=viewAt(b,'UIView',[0,rowHeight-0.5,w,0.5]);
+      divider.setBackgroundColor_(Color.separatorColor());
+      divider.setUserInteractionEnabled_(false);
       if (!custom) b.setAccessibilityValue_(value);
       if (swatch) {
-        const dot=viewAt(b,'UIView',[0,18,8,8]);
+        const dot=viewAt(b,'UIView',[0,two?13:19,8,8]);
         dot.setBackgroundColor_(swatch);
         round(dot,4);
         dot.setUserInteractionEnabled_(false);
       }
       const inset=swatch?14:0;
-      text(b,label,[inset,0,custom?w-26:w*0.49-inset,step],15,0.035,custom?accent:ink);
-      const field=custom?null:text(b,value,[w*0.49+6,0,w*0.51-6,step],15,0.05,secondary,2);
+      text(b,label,two?[inset,6,w-inset,21]:[inset,0,custom?w-26:w*0.49-inset,step],two?13:15,two?0.17:0.035,custom?accent:two?secondary:ink);
+      const field=custom?null:text(b,value,two?[0,27,w,26]:[w*0.49+6,0,w*0.51-6,step],15,0.05,two?ink:secondary,two?0:2);
       if (custom) glyph(b,'chevron.right',[w-17,15,12,14],secondary);
-      y+=step;
+      y+=rowHeight;
       return {field,button:b};
     }
     if (info.sizes.length) {
@@ -501,5 +514,5 @@
   onSwitch(on=>{ active=!!on;if(active)scan();else clear(); });
   onPrefs(dismiss);
   scan();
-  log('App-Infos 0.2.0: '+bindings.size+' Wischgesten eingerichtet.');
+  log('App-Infos 0.2.1: '+bindings.size+' Wischgesten eingerichtet.');
 })();

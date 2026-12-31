@@ -25,7 +25,8 @@ function fixture(hour = 12, minute = 0) {
     isEqual_(v) { return this === v }
     isKindOfClass_(cls) { return this.kind === cls }
     window() { return win }
-    isKeyWindow() { return true }
+    classForCoder() {return {description:()=>this.kind}}
+    accessibilityIdentifier(){return this.kind==='UIWindow' && settings.timer!==false ? 'timer' : null}
     superview() { return this.parent }
     isHidden() { return !!this.hidden }
     alpha() { return 1 }
@@ -61,7 +62,7 @@ function fixture(hour = 12, minute = 0) {
   const win = new View('UIWindow', [0,0,390,844])
   const walk = v => [v,...v.children.flatMap(walk)]
   const classes = {
-    UIApplication: { sharedApplication: () => ({ applicationState: () => settings.active ? 0 : 1 }) },
+    UIApplication: { sharedApplication: () => ({ applicationState: () => settings.active ? 0 : 2 }) },
     UIFont: { monospacedDigitSystemFontOfSize_weight_() {} },
     UIColor: { systemOrangeColor() {}, secondarySystemBackgroundColor() {} },
     UILabel: { alloc: () => new Badge('UILabel') }
@@ -92,8 +93,8 @@ function fixture(hour = 12, minute = 0) {
   }
 }
 
-test('Clock only, a real countdown step is required before displaying an end time', () => {
-  assert.equal(meta.app, 'com.apple.mobiletimer')
+test('System surfaces only, a real countdown step is required before displaying an end time', () => {
+  assert.equal(meta.app, undefined)
   const s = fixture(), timer = s.text('05:00')
   s.step(0)
   assert.deepEqual(s.labels(), [])
@@ -209,18 +210,11 @@ test('German and English accessibility durations and a visible time button', () 
   assert.deepEqual(s.labels().sort(),['Ende 12:01:14','Ende 12:05:00','Ende 13:02:30'])
 })
 
-test('switching away from Timers hides the badge and discards stale readings', () => {
-  const s = fixture(), tab = s.tab('Timer'), time = s.text('02:11')
-  s.step(0)
-  time.value = '02:10'
-  s.step(1000)
+test('unrelated windows cannot display a timer',()=>{
+  const s=fixture(),t=s.text('05:00')
+  s.settings.timer=false;s.step(0);t.value='04:59';s.step(1000)
+  assert.deepEqual(s.labels(),[])
+  s.settings.timer=true;s.step(0);t.value='04:58';s.step(1000)
   assert.equal(s.labels().length,1)
-  tab.value = 'Weltuhr'
-  time.value = '02:09'
-  s.step(1000)
-  assert.deepEqual(s.labels(),[])
-  tab.value = 'Timers'
-  time.value = '02:08'
-  s.step(1000)
-  assert.deepEqual(s.labels(),[])
+  s.settings.timer=false;s.step();assert.deepEqual(s.labels(),[])
 })

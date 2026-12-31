@@ -1,0 +1,14 @@
+{
+  "id": "io.github.mattisklein.detailstopp",
+  "name": "Detailstopp",
+  "version": "0.1.0",
+  "author": "mattisklein",
+  "section": "TikTok",
+  "app": "com.zhiliaoapp.musically",
+  "description": "Steuere in TikTok einen erkannten Videoregler besonders fein. Pausiere den Clip und ziehe auf der Detailleiste nach links oder rechts. Weiter oben wird die Bewegung feiner.",
+  "prefs": [
+    { "kind": "note", "title": "Pausiere ein Video, lasse die Zeitleiste sichtbar und tippe unten links auf „Detail“. Warte, bis der Regler stillsteht. Ziehe auf der Leiste seitwärts und für feinere Schritte dabei nach oben." },
+    { "kind": "note", "title": "Ein Standardregler übernimmt die Position beim Loslassen. Ein bedienbarer Regler der Bedienungshilfen bewegt sich in den von TikTok vorgegebenen Schritten. Der Tweak pausiert oder startet kein Video." },
+    { "kind": "note", "title": "Bei fehlender oder mehrdeutiger Zeitleiste bleibt die Steuerung aus. Schließe die Leiste über × und nutze in diesem Fall die normale Videosteuerung." }
+  ]
+}

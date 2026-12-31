@@ -1,0 +1,42 @@
+{
+  "fill": {
+    "automatic-gradient": "srgb:0.61961,0.17647,0.33333,1.00000"
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "beat.svg",
+          "name": "beat",
+          "opacity": 1,
+          "glass": true
+        },
+        {
+          "image-name": "time.svg",
+          "name": "time",
+          "opacity": 1,
+          "glass": true
+        },
+        {
+          "image-name": "dial.svg",
+          "name": "dial",
+          "opacity": 1,
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.43
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.34
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "iOS"
+    ]
+  }
+}

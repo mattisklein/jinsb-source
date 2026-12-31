@@ -1,24 +1,22 @@
-// Vergleich · two user-selected, displayed photos. No library, files or snapshots.
+// Vergleich · explicitly pasted photos. No library, files or snapshots.
 (() => {
   'use strict';
-  if (cls('NSBundle').mainBundle().bundleIdentifier() !== 'com.apple.mobileslideshow') return;
-
-  const app = cls('UIApplication').sharedApplication();
-  const color = cls('UIColor'), font = cls('UIFont'), imageClass = cls('UIImageView');
-  const action = 'updateCurrentPageDisplay';
+  const color = cls('UIColor'), font = cls('UIFont');
+  const action = 'endRefreshing';
   const actions = new Map(), pictures = [], panes = [];
   const white = color.whiteColor(), gold = color.systemYellowColor();
   const black = color.blackColor(), shade = white.colorWithAlphaComponent_(0.13);
   const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
   const same = (a, b) => !!a && !!b && a.isEqual_(b);
   let tag = 17369000, enabled = true, host = null, root = null;
-  let geometry = '', size, zoom, x, y, readout, notice = '', sequence = 0, offerPaste = false;
+  let geometry = '', size, zoom, x, y, readout, notice = '', expires = 0;
 
-  function foreground() {
-    if (!enabled || app.applicationState() !== 0) return null;
-    const window = app.keyWindow() || (app.windows() || []).find(w => w.isKeyWindow());
-    if (!window || window.isHidden() || window.windowLevel() !== 0) return null;
-    return window;
+  let badge=null, receiver=null;
+  function locked() {
+    try {
+      const clsLock=cls('SBLockScreenManager');
+      return !!(clsLock && clsLock.sharedInstance().isUILocked());
+    } catch (_) {return true;}
   }
 
   function picture(image) {
@@ -27,40 +25,6 @@
     if (!(iw >= 96 && ih >= 96) || !isFinite(iw+ih)) return null;
     return {image,ratio:iw/ih};
   }
-  // Inspect only the center of the current window on an explicit tap. Reject
-  // thumbnails, obscured content, loading transitions and offscreen neighbors.
-  // Never search the photo library or capture the screen as a fallback.
-  function displayedPhoto() {
-    const {w,h} = size, center = [w/2,h/2];
-    let remaining = 110;
-    function inspect(v, depth) {
-      if (--remaining < 0 || depth > 42) return false;
-      if (same(v,root) || v.isHidden() || v.alpha() < 0.03) return null;
-      const rect = v.convertRect_toView_(v.bounds(),host);
-      if (!rect || rect.length !== 4 || !rect.every(Number.isFinite)) return null;
-      const [l,t,width,height] = rect;
-      if (l > center[0] || t > center[1] || l+width < center[0] || t+height < center[1]) return null;
-      if (v.alpha() < 0.95 || v.isKindOfClass_(cls('UIControl'))) return false;
-      const children = v.subviews() || [];
-      for (let i=children.length-1;i>=0;i--) {
-        const hit = inspect(children[i],depth+1);
-        // false means another layer covers the center. Don't look behind it.
-        if (hit !== null) return hit;
-      }
-      if (v.isKindOfClass_(imageClass)) {
-        const area = Math.min(width,w)*Math.min(height,h);
-        if (width < w*0.32 || height < h*0.21 || area < w*h*0.23 ||
-            Math.abs(l+width/2-center[0]) > w*0.13 || Math.abs(t+height/2-center[1]) > h*0.16 ||
-            width > w*1.12 || height > h*1.12) return false;
-        return picture(v.image()) || false;
-      }
-      const bg = v.backgroundColor();
-      if (bg && !same(bg,color.clearColor())) return false;
-      return null;
-    }
-    return inspect(host,0);
-  }
-
   function view(parent,kind,frame) {
     const v = cls(kind).alloc().initWithFrame_(frame);
     if (parent) parent.addSubview_(v);
@@ -81,9 +45,9 @@
     return l;
   }
   // UIKit target/action keeps its receiver weakly. Keep the receiver alive
-  // with this UI revision, and pass unrelated page-control actions through.
+  // with this UI revision, and pass unrelated refresh-control actions through.
   function target(fn) {
-    const obj = view(null,'UIPageControl',[0,0,0,0]);
+    const obj = view(null,'UIRefreshControl',[0,0,0,0]);
     obj.setTag_(++tag);
     actions.set(tag,{obj,fn});
     return obj;
@@ -110,49 +74,40 @@
     if (root) for (const child of root.subviews() || []) child.removeFromSuperview();
   }
   function stop() {
-    ++sequence;
     pictures.length = 0;
     geometry = notice = '';
-    offerPaste = false;
+
     if (root) root.removeFromSuperview();
     empty();
     host = null;
   }
-  function clear() {
-    pictures.length = 0;
-    notice = '';
-    offerPaste = false;
-    render();
-  }
+  function clear() { stop(); }
   function keep(index) {
-    const winner = pictures[index];
-    pictures.length = 0;
+    const winner=pictures[index];
+    pictures.length=0;
     pictures.push(winner);
+    expires=Date.now()+120000;
+    notice='A gemerkt · Kopiere nun B in Fotos';
     render();
   }
-  function choose(fromPasteboard) {
-    if (!same(host,foreground())) return stop();
-    let candidate = null;
-    try {
-      // Only a dedicated, explicit button tap can request an image. No polling,
-      // availability check, clipboard write or other pasteboard types.
-      if (fromPasteboard === true) candidate = picture(cls('UIPasteboard').generalPasteboard().image());
-      else candidate = displayedPhoto();
-    } catch (_) {}
-    if (!candidate || (pictures.length && same(candidate.image,pictures[0].image))) {
-      offerPaste = !candidate || fromPasteboard === true;
-      notice = candidate ? 'Bitte ein anderes Foto öffnen' :
-        fromPasteboard ? 'Kein kopiertes Foto verfügbar' : 'Kein Einzelbild erkannt';
-      render();
-      if (offerPaste) return;
-      const id = sequence;
-      after(2.8,()=>{ if (sequence===id && host) { notice=''; render(); } });
-      return;
+  function choose() {
+    if (!enabled || !host || locked()) return stop();
+    const board=cls('UIPasteboard').generalPasteboard();
+    const number=board.numberOfItems();
+    const max=pictures.length ? 1 : 2;
+    if (number>max) {notice=max===1?'Bitte nur ein Foto kopieren':'Bitte höchstens zwei Fotos kopieren';render();return;}
+    const images=number===2 ? board.images() : [board.image()];
+    const picks=(images || []).map(picture).filter(Boolean);
+    if (!picks.length || (number===2 && picks.length!==2)) {
+      notice='Keine passenden Bilder kopiert';
+    } else if (pictures.length && same(pictures[0].image,picks[0].image)) {
+      notice='Kopiere ein anderes Bild für B';
+    } else {
+      pictures.push(...picks);
+      notice='A gemerkt · Kopiere nun B in Fotos';
+      expires=Date.now()+120000;
+      reset();
     }
-    notice = '';
-    offerPaste = false;
-    pictures.push(candidate);
-    reset();
     render();
   }
   function reset() { zoom = 1; x = y = 0; }
@@ -210,6 +165,7 @@
     const {w,h,top,bottom,left,right}=size;
     const bw=(w-left-right-24)/2, bh=h-top-bottom-122;
     root.setFrame_([0,0,w,h]);
+    round(root,0);
     root.setBackgroundColor_(black);
     root.setAccessibilityViewIsModal_(true);
     button([left+8,top,44,44],'Vergleich schließen','×',clear);
@@ -236,83 +192,97 @@
   }
 
   function picker() {
-    const {w,h,top,bottom,right}=size;
-    const pinned=!!pictures.length;
-    const row=pinned?212:124;
-    const width=offerPaste?Math.min(302,w-size.left-right-20):row;
-    const height=offerPaste?154:52;
-    const y0=clamp(top+55,top,h-bottom-height-8);
-    root.setFrame_([w-right-width-10,y0,width,height]);
+    const {w,h,top,bottom}=size;
+    const width=Math.min(w-22,360);
+    root.setFrame_([(w-width)/2,top+9,width,128]);
+    root.setBackgroundColor_(black.colorWithAlphaComponent_(0.93));
     root.setAccessibilityViewIsModal_(false);
-    root.setBackgroundColor_(black.colorWithAlphaComponent_(0.82));
-    round(root,26);
-    const left=width-row;
-    if (pinned && (!offerPaste || left>=51)) {
-      const thumb=view(root,'UIImageView',[left+7,7,38,38]);
-      thumb.setImage_(pictures[0].image);
-      thumb.setContentMode_(2);
-      round(thumb,19);
-    }
-    if (pinned) button([left+163,4,44,44],'Auswahl verwerfen','×',clear);
-    button([left+(pinned?51:4),4,pinned?108:116,44],pinned?'Foto B wählen':'Foto A wählen',
-      pinned?'B wählen':'A wählen',()=>choose(false),gold);
-    if (offerPaste) {
-      button([left>=51?5:left+4,4,44,44],'Hinweis schließen','⌄',()=>{
-        offerPaste=false;notice='';render();
-      });
-      text(root,[7,54,width-14,21],notice,15,white);
-      text(root,[7,76,width-14,21],'Fotos → Teilen → Foto kopieren',14,white);
-      button([8,102,width-16,44],'Kopiertes Foto einsetzen','Kopiertes Foto einsetzen',()=>choose(true),gold);
-    } else if (notice) {
-      root.setClipsToBounds_(false);
-      const messageWidth=Math.min(300,w-size.left-right-20);
-      const msg=text(root,[width-messageWidth,57,messageWidth,34],notice,14,white);
-      msg.setBackgroundColor_(black.colorWithAlphaComponent_(0.9));
-      round(msg,15);
-    }
+    round(root,23);
+    text(root,[13,8,width-73,27],pictures.length?'Foto A ausgewählt':'Fotovergleich',17,white);
+    text(root,[12,35,width-24,24],notice || 'Fotos → Teilen → Fotos kopieren',14,white);
+    button([width-51,3,44,44],'Auswahl verwerfen','×',clear);
+    button([12,67,width-24,48],'Kopierte Fotos einsetzen',pictures.length?'Foto B einsetzen':'Kopierte Fotos einsetzen',choose,gold);
   }
   function render() {
-    ++sequence;
     empty();
     if (pictures.length===2) comparison();
     else picker();
   }
   function refresh() {
     if (!enabled) return;
-    try {
-      // A transient system prompt can make Photos inactive without leaving it.
-      if (app.applicationState()===1) return;
-      const win=foreground();
-      if (!win) { if (host) stop(); return; }
-      if (host && !same(win,host)) stop();
-      const [, ,w,h]=win.bounds();
-      const insets=win.safeAreaInsets() || [0,0,0,0];
-      const [top,left,bottom,right]=insets.map(v=>Math.max(4,Number(v)||0));
-      if (w-left-right<245 || h-top-bottom<204) { if (host) stop(); return; }
-      if (!root) {
-        root=view(null,'UIView',[0,0,0,0]);
-        whenGone(root,'setHidden:',1);
-        whenGone(root,'removeFromSuperview',0);
-      }
-      host=win;
-      const current=[w,h,top,left,bottom,right].join(',');
-      if (current!==geometry) {
-        size={w,h,top,left,bottom,right};
-        render();
-        geometry=current;
-      }
-      if (!same(root.superview(),host)) host.addSubview_(root);
-    } catch (_) {
-      stop();
-      log('Vergleich: Oberfläche derzeit nicht verfügbar.');
+    if (locked()) { if(host)stop(); if(badge && badge.superview())badge.removeFromSuperview(); return; }
+    if (host && Date.now()>expires) stop();
+    let icon=null;
+    for (const v of views('SBIconView') || []) {
+      try {
+        const i=v.icon();
+        if (!i || !i.respondsToSelector_('applicationBundleID') ||
+            i.applicationBundleID()!=='com.apple.mobileslideshow' ||
+            !v.window() || v.isHidden() || v.isEditing()) continue;
+        const rect=v.convertRect_toView_(v.bounds(),v.window()), b=v.window().bounds();
+        if (rect[0]+rect[2]/2<0 || rect[0]+rect[2]/2>b[2] || rect[1]+rect[3]/2<0 || rect[1]+rect[3]/2>b[3]) continue;
+        icon=v;break;
+      } catch (_) {}
     }
+    if (!badge && icon) {
+      badge=view(null,'UIButton',[0,0,31,26]);
+      badge.setAccessibilityLabel_('Fotovergleich öffnen');
+      badge.setBackgroundColor_(black.colorWithAlphaComponent_(0.9));
+      round(badge,12);
+      text(badge,[0,0,31,26],'A/B',12,white);
+      receiver=view(null,'UIRefreshControl',[0,0,0,0]); receiver.setTag_(17368999);
+      badge.addTarget_action_forControlEvents_(receiver,action,64);
+      whenGone(badge,'removeFromSuperview',0);
+    }
+    if (badge && !same(badge.superview(),icon)) {
+      if (badge.superview()) badge.removeFromSuperview();
+      if (icon) icon.addSubview_(badge);
+    }
+    if (icon && !same(badge.superview(),icon)) return;
+    if (icon) badge.setFrame_([Math.max(0,icon.bounds()[2]-31),0,31,26]);
+    if (!host) return;
+    if (host.isHidden()) return stop();
+    const [, ,w,h]=host.bounds(), insets=host.safeAreaInsets() || [0,0,0,0];
+    const [top,left,bottom,right]=insets.map(v=>Math.max(4,Number(v)||0));
+    if (w-left-right<245 || h-top-bottom<204) return stop();
+    const current=[w,h,top,left,bottom,right].join(',');
+    if (current!==geometry) {
+      size={w,h,top,left,bottom,right};
+      render(); geometry=current;
+    }
+    if (!same(root.superview(),host)) host.addSubview_(root);
   }
-  if (!hook('UIPageControl',action,(obj,original)=>{
-    const callback=actions.get(obj.tag());
-    if (!enabled || !callback || !same(obj,callback.obj)) return original();
-    try { callback.fn(); } catch (_) { stop(); log('Vergleich: Ansicht geschlossen.'); }
+  function open() {
+    if (locked() || !badge.superview()) return;
+    if (host) {stop();return;}
+    if (!root) {
+      root=view(null,'UIView',[0,0,0,0]);
+      whenGone(root,'setHidden:',1);
+      whenGone(root,'removeFromSuperview',0);
+    }
+    expires=Date.now()+120000;
+    host=badge.superview().window(); refresh();
+  }
+  if (!hook('UIRefreshControl',action,(obj,original)=>{
+    if (!enabled) return original();
+    try {
+      if (same(obj,receiver)) return open();
+      const entry=actions.get(obj.tag());
+      if (!entry || !same(obj,entry.obj)) return original();
+      if (locked()) return stop();
+      expires=Date.now()+120000;
+      entry.fn();
+    } catch (_) {stop(); log('Vergleich: Bitte erneut öffnen.');}
   })) return;
-  onSwitch(on=>{ enabled=!!on; if (enabled) refresh(); else stop(); });
-  every(1,refresh);
-  refresh();
+  onSwitch(on=>{
+    enabled=!!on;
+    if (!enabled) {stop();if(badge)badge.removeFromSuperview();}
+    else refresh();
+  });
+  function check() {
+    try { refresh(); }
+    catch (_) { stop(); }
+  }
+  every(1,check);
+  check();
 })();

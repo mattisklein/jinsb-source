@@ -203,3 +203,20 @@ test('storage totals exclude duplicate cache, clipboard reflects current badge a
   limited.swipe()
   for (const value of ['7,0 MB','2,0 MB','DEMO','17.3']) assert(!limited.labels().includes(value))
 })
+
+test('long technical values get a full width row and content stays inside a narrow card',()=>{
+  const developer='Internationales Studio für Gestaltung und Bildbearbeitung'
+  const a=setup({width:320,height:568,native:true,settings:{contrast:'Hoher Kontrast'},metadata:{vendorName:developer,executableArchitectures:['arm64','arm64e']}})
+  a.swipe()
+  assert.deepEqual(a.effects,[])
+  const row=a.tree().find(v=>v.fields.accessibilityLabel==='Entwickler kopieren')
+  const labels=row.children.filter(v=>v.kind==='UILabel')
+  assert.equal(labels[1].fields.text,developer)
+  assert(labels[0].fields.frame[1]+labels[0].fields.frame[3]<=labels[1].fields.frame[1]+1)
+  assert.equal(labels[1].fields.frame[2],row.fields.frame[2])
+  const scroll=a.tree().find(v=>v.kind==='UIScrollView')
+  for(const item of scroll.children){
+    const [x,y,w,h]=item.fields.frame
+    assert(x>=0&&y>=0&&x+w<=scroll.fields.contentSize[0]&&y+h<=scroll.fields.contentSize[1])
+  }
+})

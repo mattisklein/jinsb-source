@@ -1,0 +1,13 @@
+{
+  "id": "io.github.mattisklein.versandkopie",
+  "name": "Versandkopie",
+  "version": "0.1.0",
+  "author": "mattisklein",
+  "section": "WhatsApp",
+  "app": "net.whatsapp.WhatsApp",
+  "description": "In WhatsApp mit zwei Fingern doppeltippen. Wähle einen Screenshot, decke Stellen ab und prüfe eine neu gerenderte PNG-Kopie vor dem Einsetzen.",
+  "prefs": [
+    {"kind":"note","title":"In WhatsApp zweimal mit zwei Fingern auf den Chatbereich tippen. Bild wählen, Rechtecke ziehen und „Prüfen“ antippen. Die Kopie separat in den Chat einsetzen. Kein automatischer Versand."},
+    {"kind":"note","title":"Prüfe alle Ränder in der Vorschau. Kopiere nur das fertige Bild. Der Editor benötigt WebKit und schließt bei einem Wechsel in den Hintergrund."}
+  ]
+}

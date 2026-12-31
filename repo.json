@@ -1,29 +1,77 @@
 {
   "name": "mattisklein · JinSB",
-  "description": "Einzeln installierbare Testversionen für Homescreen, Dock, Safari, Uhr und Fotos. App-Tweaks in JinSB unter Apps aktivieren.",
+  "description": "System-Tweaks und einzelne App-Erweiterungen für Quiche Browser, TikTok, WhatsApp, Spotify und X. Öffentliche Testversionen.",
   "packages": [
+    {
+      "id": "io.github.mattisklein.antwortteile",
+      "name": "Antwort in Teilen",
+      "version": "0.1.0",
+      "author": "mattisklein",
+      "description": "Aus selbst kopierten Fragen eine temporäre Checkliste erstellen. Ein Tipp zeigt die Frage, ein weiterer hakt sie ab.",
+      "section": "WhatsApp",
+      "app": "net.whatsapp.WhatsApp",
+      "file": "packages/io.github.mattisklein.antwortteile-0.1.0.json",
+      "sha256": "7e88c437cb3a15428bee451c5c63271ad925e90c5b421207be7008d76b83b1ec",
+      "icon": "icons/io.github.mattisklein.antwortteile-0.1.0.png"
+    },
     {
       "id": "io.github.mattisklein.appinfo",
       "name": "App-Infos",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "author": "mattisklein",
       "description": "Wische auf einem App-Symbol nach oben. Die Karte mit nativem Liquid Glass zeigt App-Details, Speicher und Aktionen zum Öffnen, Teilen und Kopieren.",
       "section": "Home Screen",
-      "file": "packages/io.github.mattisklein.appinfo-0.2.0.json",
-      "sha256": "c03536bdc351f4969b37f0f377e5081faf11f591dca70a6aea2068b3653079cc",
-      "icon": "icons/io.github.mattisklein.appinfo-0.2.0.png"
+      "file": "packages/io.github.mattisklein.appinfo-0.2.1.json",
+      "sha256": "8bbb24a5a70ac6c905e516d6ffa82c0a922c8c4e1c4ac405bcc73783ed0d9eca",
+      "icon": "icons/io.github.mattisklein.appinfo-0.2.1.png"
     },
     {
       "id": "io.github.mattisklein.breitbild",
       "name": "Breitbild",
+      "version": "0.2.0",
+      "author": "mattisklein",
+      "description": "Dreht den nativen Quiche-Vollbildplayer mit dem iPhone und fordert beim Schließen die bisherige Ausrichtung wieder an. Die Ausrichtungssperre im Kontrollzentrum bleibt unverändert.",
+      "section": "Quiche Browser",
+      "app": "org.quiche.Browser",
+      "file": "packages/io.github.mattisklein.breitbild-0.2.0.json",
+      "sha256": "cd1ba51ff3090b2634a66ec8c2d21646eb52cc8483a2bc4a1863fc2b3680e09d",
+      "icon": "icons/io.github.mattisklein.breitbild-0.2.0.png"
+    },
+    {
+      "id": "io.github.mattisklein.detailstopp",
+      "name": "Detailstopp",
       "version": "0.1.0",
       "author": "mattisklein",
-      "description": "Dreht den nativen Safari-Vollbildplayer mit dem iPhone und fordert beim Schließen die bisherige Ausrichtung wieder an. Die Ausrichtungssperre im Kontrollzentrum bleibt unverändert.",
-      "section": "Safari",
-      "app": "com.apple.mobilesafari",
-      "file": "packages/io.github.mattisklein.breitbild-0.1.0.json",
-      "sha256": "18967b37350c3391ac92498ef096aac371e62f989a0c3d84b2cc44d62643302f",
-      "icon": "icons/io.github.mattisklein.breitbild-0.1.0.png"
+      "description": "Steuere in TikTok einen erkannten Videoregler besonders fein. Pausiere den Clip und ziehe auf der Detailleiste nach links oder rechts. Weiter oben wird die Bewegung feiner.",
+      "section": "TikTok",
+      "app": "com.zhiliaoapp.musically",
+      "file": "packages/io.github.mattisklein.detailstopp-0.1.0.json",
+      "sha256": "5514eb5ada4fe2cd764f93536f081d1ba180685a10a69421c04b77631be619fa",
+      "icon": "icons/io.github.mattisklein.detailstopp-0.1.0.png"
+    },
+    {
+      "id": "io.github.mattisklein.linkstapel",
+      "name": "Linkstapel",
+      "version": "0.1.0",
+      "author": "mattisklein",
+      "description": "Sammle Links zu X-Posts, sortiere sie und kopiere alle als Liste mit einer Adresse pro Zeile.",
+      "section": "X",
+      "app": "com.atebits.Tweetie2",
+      "file": "packages/io.github.mattisklein.linkstapel-0.1.0.json",
+      "sha256": "0c9653b05e1b30944f803d60481386d88afdf1aefab0e6a502e5a2dd8b99b8eb",
+      "icon": "icons/io.github.mattisklein.linkstapel-0.1.0.png"
+    },
+    {
+      "id": "io.github.mattisklein.nurneues",
+      "name": "Nur Neues",
+      "version": "0.1.0",
+      "author": "mattisklein",
+      "description": "Erkennt Aktualisierungen im X-Startfeed und markiert automatisch den zuvor obersten erkennbaren Post. Mit „Zur Grenze“ springst du zum wiedergefundenen Stand.",
+      "section": "X",
+      "app": "com.atebits.Tweetie2",
+      "file": "packages/io.github.mattisklein.nurneues-0.1.0.json",
+      "sha256": "ff55926edb429ab82ed7f98a8d056a3fa41cfce67ed28e647b3509ab6cc5044e",
+      "icon": "icons/io.github.mattisklein.nurneues-0.1.0.png"
     },
     {
       "id": "io.github.mattisklein.orbitdock",
@@ -40,26 +88,60 @@
     {
       "id": "io.github.mattisklein.vergleich",
       "name": "Vergleich",
+      "version": "0.2.0",
+      "author": "mattisklein",
+      "description": "Vergleiche zwei von dir kopierte Fotos auf dem Homescreen. Zoome und verschiebe sie synchron. Der Stern behält eine Aufnahme für die nächste Runde.",
+      "section": "Home Screen",
+      "file": "packages/io.github.mattisklein.vergleich-0.2.0.json",
+      "sha256": "b33743bdaaf59eff8946e6b5139c8e78664d436f9c47aadde7c46ed5ac241fc1",
+      "icon": "icons/io.github.mattisklein.vergleich-0.2.0.png"
+    },
+    {
+      "id": "io.github.mattisklein.versandkopie",
+      "name": "Versandkopie",
       "version": "0.1.0",
       "author": "mattisklein",
-      "description": "Vergleiche zwei geöffnete Fotos nebeneinander und zoome oder verschiebe beide synchron. Alternativ ein selbst kopiertes Foto einsetzen. Der Stern merkt ein Bild für die nächste Runde.",
-      "section": "Fotos",
-      "app": "com.apple.mobileslideshow",
-      "file": "packages/io.github.mattisklein.vergleich-0.1.0.json",
-      "sha256": "e3b679c466412d8f1499766c27ccd4b0da38c45e7aebba420a358b3e5e04ccc1",
-      "icon": "icons/io.github.mattisklein.vergleich-0.1.0.png"
+      "description": "In WhatsApp mit zwei Fingern doppeltippen. Wähle einen Screenshot, decke Stellen ab und prüfe eine neu gerenderte PNG-Kopie vor dem Einsetzen.",
+      "section": "WhatsApp",
+      "app": "net.whatsapp.WhatsApp",
+      "file": "packages/io.github.mattisklein.versandkopie-0.1.0.json",
+      "sha256": "a2f767643feb3c88112c74f2b8e49354aa0eba61e2928b86d2246782bc7c8922",
+      "icon": "icons/io.github.mattisklein.versandkopie-0.1.0.png"
+    },
+    {
+      "id": "io.github.mattisklein.wiederda",
+      "name": "Wieder da",
+      "version": "0.1.0",
+      "author": "mattisklein",
+      "description": "Halte den Spotify-Miniplayer gedrückt, um zur gemerkten Playlist-Position zu springen. Über „Zur Entdeckung“ kommst du wieder zurück.",
+      "section": "Spotify",
+      "app": "com.spotify.client",
+      "file": "packages/io.github.mattisklein.wiederda-0.1.0.json",
+      "sha256": "d01d4c96d075aeebeb450395fdeb3dc1ae1349c071f9db3a6b898cf45ddce3d8",
+      "icon": "icons/io.github.mattisklein.wiederda-0.1.0.png"
+    },
+    {
+      "id": "io.github.mattisklein.zeitfenster",
+      "name": "Passt noch rein?",
+      "version": "0.1.0",
+      "author": "mattisklein",
+      "description": "Setze in der Spotify-Warteschlange eine Abfahrtszeit. Eine Linie zeigt, bis wohin die sichtbaren Titel voraussichtlich passen.",
+      "section": "Spotify",
+      "app": "com.spotify.client",
+      "file": "packages/io.github.mattisklein.zeitfenster-0.1.0.json",
+      "sha256": "a2133227bebf98ec9e2400ab7c815937507468a75e1f6116cbf0d1c5c5a0559d",
+      "icon": "icons/io.github.mattisklein.zeitfenster-0.1.0.png"
     },
     {
       "id": "io.github.mattisklein.zwischenzeit",
       "name": "Zwischenzeit",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "author": "mattisklein",
-      "description": "Zeigt die voraussichtliche Endzeit neben laufenden Timern in Apples Uhr-App. Tippe auf einen Timer für die Detailansicht.",
-      "section": "Uhr",
-      "app": "com.apple.mobiletimer",
-      "file": "packages/io.github.mattisklein.zwischenzeit-0.1.0.json",
-      "sha256": "93dbea10f5691514a8e60193e53a3db37a3e9101bd2b35ab3b90496b14da83d9",
-      "icon": "icons/io.github.mattisklein.zwischenzeit-0.1.0.png"
+      "description": "Zeigt die geschätzte Endzeit neben lesbaren Timer-Countdowns in der Systemoberfläche. Ohne Aktivierung in der Uhr-App.",
+      "section": "System",
+      "file": "packages/io.github.mattisklein.zwischenzeit-0.2.0.json",
+      "sha256": "c8cd7a299c6a7456bdca6a0968a36f8e7a7e874c81040b4331a902b658203967",
+      "icon": "icons/io.github.mattisklein.zwischenzeit-0.2.0.png"
     }
   ],
   "icon": "icons/source-3ab43998e7f1a290.png"

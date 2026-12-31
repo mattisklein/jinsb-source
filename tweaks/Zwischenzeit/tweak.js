@@ -1,5 +1,4 @@
-// Zwischenzeit — display-only UI for Apple's Clock. No timer commands, stored
-// timer data or touch handlers. The native tap still opens the timer detail.
+// Zwischenzeit · System surfaces only. No timer commands or Clock app access.
 (() => {
   'use strict';
   const app = cls('UIApplication').sharedApplication();
@@ -42,16 +41,19 @@
   // parent containers, offscreen list cells and any labels created here.
   function visible(v) {
     const win = v.window();
-    if (!win || !win.isKeyWindow()) return null;
+    if (!win || win.isHidden() || win.alpha()<0.1) return null;
     const rect = v.convertRect_toView_(v.bounds(), win);
     const [x,y,w,h] = rect, [, ,W,H] = win.bounds();
     if (!(w>0 && h>0 && x+w/2>0 && x+w/2<W && y+h/2>0 && y+h/2<H)) return null;
-    let host = win;
+    let host = win, timer = false;
     for (let p=v, i=0; p && i<18; p=p.superview(), i++) {
+      const name = p.classForCoder().description();
+      if (/Timer|Countdown/.test(name) ||
+          /timer|countdown/i.test(p.accessibilityIdentifier() || '')) timer=true;
       if (p.isHidden() || p.alpha() < 0.1) return null;
       if (host === win && (p.isKindOfClass_(tableCell) || p.isKindOfClass_(collectionCell))) host = p;
     }
-    return { v, win, host, x, y, w, h };
+    return timer ? { v, win, host, x, y, w, h } : null;
   }
   function candidates() {
     const list = [], stopped = [];
@@ -86,18 +88,6 @@
     }
     return { list, stopped };
   }
-  function otherTab() {
-    // Unknown or absent tab labels are normal in detail views. Fall back to
-    // the observed countdown instead of assuming a particular tab position.
-    for (const bar of views('UITabBar')) {
-      if (bar.isHidden() || !bar.window()) continue;
-      const selected = bar.selectedItem();
-      if (selected && /^(?:weltuhr|world clock|wecker|alarms?|stoppuhr|stopwatch)$/i.test(selected.title())) return true;
-    }
-    return false;
-  }
-  // Estimate the finish from *changes*, never from a single clock-like
-  // string. Preserve the estimate across subsequent ticks to avoid jitter.
   function measure(row, old, now) {
     const state = { ...row, tick: now, last: now, end: 0 };
     if (!old || now < old.last || now-old.last > 1600) return state;
@@ -154,7 +144,7 @@
     } else {
       const left = Math.min(W-w-8, Math.max(8, x + (width-w)/2));
       const top = y>60 ? y-30 : y+h+7;
-      if (top+23>H-8) return false;
+      if (top<10 || left<0 || top+23>H-8) return false;
       frame = [left,top,w,23];
     }
     label.setText_(title);
@@ -174,7 +164,7 @@
   function clear() { live = []; hideFrom(0); }
   function refresh() {
     try {
-      if (!active || app.applicationState() !== 0 || otherTab()) { clear(); return; }
+      if (!active || app.applicationState() === 2) { clear(); return; }
       const { list: rows, stopped } = candidates();
       const now = Date.now(), next = [];
       let count = 0;

@@ -1,0 +1,14 @@
+{
+  "id": "io.github.mattisklein.wiederda",
+  "name": "Wieder da",
+  "version": "0.1.0",
+  "author": "mattisklein",
+  "description": "Halte den Spotify-Miniplayer gedrückt, um zur gemerkten Playlist-Position zu springen. Über „Zur Entdeckung“ kommst du wieder zurück.",
+  "section": "Spotify",
+  "app": "com.spotify.client",
+  "prefs": [
+    { "kind": "note", "title": "In der Playlist kurz warten. Halte den Titelbereich des Miniplayers gedrückt, um die Position ausdrücklich zu merken. Wenn die Playlist als solche erkennbar ist, geschieht das auch automatisch." },
+    { "kind": "note", "title": "Stöbere in Alben. Halte den Miniplayer erneut gedrückt und tippe danach auf „Zur Entdeckung“. Nur in derselben Spotify-Sitzung und bei erhaltener Navigation. Die Wiedergabe bleibt unverändert." },
+    { "kind": "switch", "key": "automatic", "title": "Erkennbare Playlists automatisch merken", "default": true }
+  ]
+}

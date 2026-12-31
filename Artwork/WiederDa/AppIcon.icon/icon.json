@@ -1,0 +1,42 @@
+{
+  "fill": {
+    "automatic-gradient": "srgb:0.15686,0.12549,0.38824,1.00000"
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "return.svg",
+          "name": "return",
+          "opacity": 1,
+          "glass": true
+        },
+        {
+          "image-name": "tracks.svg",
+          "name": "tracks",
+          "opacity": 1,
+          "glass": true
+        },
+        {
+          "image-name": "gate.svg",
+          "name": "gate",
+          "opacity": 1,
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.43
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.34
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "iOS"
+    ]
+  }
+}

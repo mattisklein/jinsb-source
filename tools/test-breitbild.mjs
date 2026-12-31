@@ -14,7 +14,7 @@ function native(fields) {
     }
   })
 }
-function safari({mode='Mitdrehen',geometry=true}={}) {
+function quiche({mode='Mitdrehen',geometry=true}={}) {
   const size=[0,0,390,844]
   const requests=[],timers=new Set()
   const scene=native({
@@ -44,8 +44,8 @@ function safari({mode='Mitdrehen',geometry=true}={}) {
     close(){browser.presentedViewController=null;tick(2)},
     changeMode(m){mode=m;prefs()}}
 }
-test('Safari only requests a stable orientation in a presented player, then restores the previous one',()=>{
-  const s=safari()
+test('Quiche only requests a stable orientation in a presented player, then restores the previous one',()=>{
+  const s=quiche()
   s.phone.orientation=3
   s.tick(2)
   assert.deepEqual(s.requests,[])
@@ -62,7 +62,7 @@ test('Safari only requests a stable orientation in a presented player, then rest
 })
 test('inline, compact, hidden, PiP and background content never triggers a request',()=>{
   for (const kind of ['inline','compact','hidden','pip','background','window']) {
-    const s=safari({mode:'Direkt quer'})
+    const s=quiche({mode:'Direkt quer'})
     if(kind==='inline')s.browser.childViewControllers=[s.player]
     if(kind==='compact')s.player.viewIfLoaded.bounds=[0,0,390,220]
     if(kind==='hidden')s.player.viewIfLoaded.isHidden=true
@@ -76,7 +76,7 @@ test('inline, compact, hidden, PiP and background content never triggers a reque
   }
 })
 test('flat, unstable and upside down are ignored, including during transient layout gaps',()=>{
-  const s=safari()
+  const s=quiche()
   s.play()
   for (const v of [3,0,4,5,6,6,2,2,1,1]){s.phone.orientation=v;s.tick()}
   s.player.viewIfLoaded.alpha=0;s.tick()
@@ -86,7 +86,7 @@ test('flat, unstable and upside down are ignored, including during transient lay
   assert.deepEqual(s.requests,[])
 })
 test('direct landscape works without a sensor event and cancellation balances subscription and timers',()=>{
-  const s=safari()
+  const s=quiche()
   s.phone.orientation=0
   s.play()
   s.changeMode('Direkt quer')
@@ -101,9 +101,14 @@ test('direct landscape works without a sensor event and cancellation balances su
   s.app.applicationState=2;s.tick()
   assert.equal(s.phone.listeners,0)
 })
-test('missing UIKit support leaves Safari untouched',()=>{
-  const s=safari({geometry:false})
+test('missing UIKit support leaves Quiche untouched',()=>{
+  const s=quiche({geometry:false})
   s.play()
   assert.equal(s.timers.size,0)
   assert.equal(s.phone.listeners,0)
+})
+
+test('Quiche Browser is the published target',()=>{
+ const meta=JSON.parse(readFileSync(new URL('../tweaks/Breitbild/package.json',import.meta.url)))
+ assert.equal(meta.app,'org.quiche.Browser')
 })
