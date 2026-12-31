@@ -35,6 +35,18 @@
       "file": "packages/io.github.mattisklein.sekundentipp-0.1.0.json",
       "sha256": "ae8155cf34bfa77c3526eae0904d1c8ed64434a52f7c602c6c198ee88fa755e0",
       "icon": "icons/io.github.mattisklein.sekundentipp-0.1.0.png"
+    },
+    {
+      "id": "io.github.mattisklein.zeitwerk",
+      "name": "Zeitwerk",
+      "version": "0.1.0",
+      "author": "mattisklein",
+      "description": "Gestalte Uhr, Datum und Batterie auf dem iPhone-Sperrbildschirm. Ergänze Mitteilungen um die genaue Uhrzeit. Für das Hochformat.",
+      "section": "Lock Screen",
+      "only": "bar",
+      "file": "packages/io.github.mattisklein.zeitwerk-0.1.0.json",
+      "sha256": "6b17f2b52d476e904a38f0c2b87a4a313665cf9ed11a65b987da2374bbb28bb0",
+      "icon": "icons/io.github.mattisklein.zeitwerk-0.1.0.png"
     }
   ],
   "icon": "icons/source-3ab43998e7f1a290.png"

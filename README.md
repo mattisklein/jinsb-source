@@ -19,6 +19,7 @@ Zieh die Liste unter **Sources** nach unten, um nach Aktualisierungen zu suchen.
 | <img src="tweaks/AppInfo/icon.png" width="32" alt=""> [App-Infos](tweaks/AppInfo) | 0.2.1 | `io.github.mattisklein.appinfo` |
 | <img src="tweaks/OrbitDock/icon.png" width="32" alt=""> [OrbitDock](tweaks/OrbitDock) | 0.1.1 | `io.github.mattisklein.orbitdock` |
 | <img src="tweaks/Sekundentipp/icon.png" width="32" alt=""> [Sekundentipp](tweaks/Sekundentipp) | 0.1.0 | `io.github.mattisklein.sekundentipp` |
+| <img src="tweaks/Zeitwerk/icon.png" width="32" alt=""> [Zeitwerk](tweaks/Zeitwerk) | 0.1.0 | `io.github.mattisklein.zeitwerk` |
 
 Die [Erweiterung für LiveContainer](addons/Quellen) ist ein separates UI-Add-on für LiveContainer. Sie erscheint dort als Tab **Updates**.
 
@@ -55,6 +56,23 @@ Beide Tweaks lassen sich einzeln installieren. Wenn beide aktiv sind, ist eine W
 Tippe auf die Uhr links oben, um Sekunden einzublenden. Ein zweiter Tipp schaltet zurück. Optional wechselt die Anzeige nach 5 bis 120 Sekunden von selbst zurück. Beim Sperren endet die Sekundenanzeige.
 
 Das Symbol daneben bleibt zunächst sichtbar. **Stumm-Symbol während der Sekundenanzeige ausblenden** wirkt nur auf eine eindeutig erkannte Stumm-Glocke. Bei wenig Platz verkleinert sich die Schrift oder die Sekunden stehen in einer zweiten Zeile. Der Tweak benötigt eine sichtbare und antippbare SpringBoard-Statusleiste. In Apps mit eigener Statusleiste und auf dem Sperrbildschirm greift er nicht. Bitte teste auf deinem Gerät auch, ob iOS den Tipp an die Uhr weitergibt.
+
+### Zeitwerk
+
+Beim ersten Start stehen Datum, Uhr und Batterie links. Die 47 Einstellungen verteilen sich auf sechs Bereiche. Deaktiviere andere Sperrbildschirm-Uhren vor dem Test. Öffne anschließend den iPhone-Sperrbildschirm im Hochformat.
+
+- **Mitteilungen** ergänzt zum Beispiel „vor 40 Min. • 17:26“. Wähle Punkt, Strich oder Klammern und optional Sekunden. Schalte **Eigenes Design** aus, wenn du nur die Mitteilungszeiten verwenden willst.
+- **Aufbau** verschiebt die Gruppe über zwei Regler. Wähle links, mittig oder rechts und passe Rand und Zeilenabstand an. **Platz für Widgets lassen** begrenzt die Schriftgröße anhand der nativen Uhrfläche. Schalte die Option für besonders große Ziffern aus. Manuelle Verschiebungen können andere Elemente überdecken.
+- **Uhr** bietet neun Schriften und den PostScript-Namen einer auf dem iPhone verfügbaren Schrift. Fehlt die Schrift, greift die Systemschrift. Passe Stärke der Systemschrift, Zifferngröße, 12- oder 24-Stunden-Format, Sekunden, Trennzeichen, führende Null und die Position der Uhr an.
+- **Datum** kann oberhalb oder unterhalb der Uhr stehen, ausgeblendet werden oder im Apple-Layout bleiben. Wähle Format, eigene Zeile oder Textzusatz, Kalenderwoche, Großschreibung, Schriftgröße, Ausrichtung und Position. Ein eigener Text ist auf dem gesperrten Gerät sichtbar.
+- **Batterie** zeigt Balken, Segmente oder Prozent und lässt sich separat ausrichten oder ganz abschalten. Breite und Höhe des Balkens, Textgröße, Ladehinweis und Warnfarbe sind einstellbar. Ohne gültigen Wert entfällt die Zeile.
+- **Farben** enthält fünf Paletten und eigene Hexfarben für Uhr, Datum und Batterie. Dazu kommen Textschatten, Deckkraft und ein optionaler Hintergrund mit verstellbaren Ecken. Glas verwendet [UIGlassEffect](https://developer.apple.com/documentation/uikit/uiglasseffect) und fällt bei fehlender Unterstützung auf eine dunkle Fläche zurück.
+
+**Grenzen der Testversion**
+
+Die Elemente lassen sich über die JinSB-Regler verschieben. Die Apple-Widgets, die Schnellaktionen und das Entsperren bleiben bei iOS. Zeitwerk braucht eine erkennbare und sichtbare iOS-Uhr. Ist die Datumszeile nicht eindeutig erkennbar, bleibt die iOS-Zeile stehen. Im Querformat, bei einer abgeschnittenen Uhrfläche oder nach dem Ausschalten kehrt die Originaluhr zurück.
+
+Der Zusatz neben einer Mitteilung verwendet den Zeitpunkt, den iOS im sichtbaren Kopf für sie hinterlegt. Dieser kann vom tatsächlichen Empfang abweichen. Fehlt Platz oder ein eindeutiger Wert, bleibt die relative Zeit allein stehen. Zeitwerk fragt keine Meldungstexte ab. Nach einem Wechsel der Mitteilungen kann die Ergänzung kurz verzögert erscheinen.
 
 ## Teststand
 
