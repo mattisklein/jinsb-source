@@ -1,0 +1,21 @@
+{
+  "id": "io.github.mattisklein.quellen",
+  "name": "Quellen",
+  "version": "0.1.0",
+  "author": "mattisklein",
+  "description": "Download und Anleitung für den Updates-Tab in LiveContainer. Wähle in den Tweak-Einstellungen „Quellen.dylib laden“ und importiere die Datei in LiveContainer unter Tweaks → UIAddOns.",
+  "section": "LiveContainer",
+  "prefs": [
+    {
+      "kind": "choice",
+      "key": "action",
+      "title": "LiveContainer",
+      "options": ["Auswählen", "Quellen.dylib laden", "Anleitung öffnen"],
+      "default": "Auswählen"
+    },
+    {
+      "kind": "note",
+      "title": "Importiere die Datei in LiveContainer unter Tweaks → UIAddOns → +. Aktiviere das Add-on und die integrierte Quellenverwaltung. Starte LiveContainer neu."
+    }
+  ]
+}

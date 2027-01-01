@@ -38,6 +38,17 @@
       "icon": "icons/io.github.mattisklein.orbitdock-0.1.1.png"
     },
     {
+      "id": "io.github.mattisklein.quellen",
+      "name": "Quellen",
+      "version": "0.1.0",
+      "author": "mattisklein",
+      "description": "Download und Anleitung für den Updates-Tab in LiveContainer. Wähle in den Tweak-Einstellungen „Quellen.dylib laden“ und importiere die Datei in LiveContainer unter Tweaks → UIAddOns.",
+      "section": "LiveContainer",
+      "file": "packages/io.github.mattisklein.quellen-0.1.0.json",
+      "sha256": "c068343bb5d527ca2f853587d63ef6b535e99d6e95041390ccb42ca7d8e1a562",
+      "icon": "icons/io.github.mattisklein.quellen-0.1.0.png"
+    },
+    {
       "id": "io.github.mattisklein.seconds.bar",
       "name": "Seconds",
       "version": "0.2.2",

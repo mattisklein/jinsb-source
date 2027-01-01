@@ -20,12 +20,19 @@ Zieh die Liste unter **Sources** nach unten, um nach Aktualisierungen zu suchen.
 | <img src="tweaks/OrbitDock/icon.png" width="32" alt=""> [OrbitDock](tweaks/OrbitDock) | 0.1.1 | `io.github.mattisklein.orbitdock` |
 | <img src="tweaks/Sekundentipp/icon.png" width="32" alt=""> [Seconds](tweaks/Sekundentipp) | 0.2.2 | `io.github.mattisklein.seconds.bar` |
 | <img src="tweaks/Zeitwerk/icon.png" width="32" alt=""> [Dawn](tweaks/Zeitwerk) | 0.2.3 | `io.github.mattisklein.dawn.display` |
+| <img src="tweaks/Quellen/icon.png" width="32" alt=""> [Quellen für LiveContainer](addons/Quellen) | 0.1.0 | `io.github.mattisklein.quellen` |
 
 **Umstieg auf Seconds 0.2.2 und Dawn 0.2.3**
 
 JinSB kann in einer laufenden Sitzung nach einem Update noch die frühere Version verwenden. Deshalb haben Seconds und Dawn eigene Paket-IDs. Schalte die bisherigen Pakete Sekundentipp, Zeitwerk, Seconds bis 0.2.1 oder Dawn bis 0.2.2 vor der Installation aus. Die Einstellungen der alten Pakete werden nicht übernommen.
 
-Die [Erweiterung für LiveContainer](addons/Quellen) ist ein separates UI-Add-on für LiveContainer. Sie erscheint dort als Tab **Updates**.
+## Quellen für LiveContainer
+
+Der JinSB-Eintrag öffnet den Download und die [Anleitung](addons/Quellen#einrichten). Der Tab **Updates** erscheint nach dem Import in LiveContainer.
+
+1. Wähle **Tweaks → Quellen → LiveContainer → Quellen.dylib laden** in JinSB oder [lade die Datei direkt herunter](https://raw.githubusercontent.com/mattisklein/jinsb-source/430bd2b13d458ebb9a1210d9ec6c314e7c5869e9/addons/Quellen/releases/0.1.0/Quellen.dylib).
+2. Öffne in LiveContainer **Einstellungen → Add-ons**, dann **Tweaks → UIAddOns → + → Tweak importieren**.
+3. Wähle `Quellen.dylib`, aktiviere das Add-on und die integrierte Quellenverwaltung und starte LiveContainer neu.
 
 ## System-Tweaks
 

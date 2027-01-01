@@ -4,7 +4,9 @@
 
 ## Einrichten
 
-**[Quellen.dylib herunterladen · Version 0.1.0](https://raw.githubusercontent.com/mattisklein/jinsb-source/main/addons/Quellen/releases/0.1.0/Quellen.dylib)**
+**[Quellen.dylib herunterladen · Version 0.1.0](https://raw.githubusercontent.com/mattisklein/jinsb-source/430bd2b13d458ebb9a1210d9ec6c314e7c5869e9/addons/Quellen/releases/0.1.0/Quellen.dylib)**
+
+Alternativ findest du den Download in JinSB unter **Tweaks → Quellen → LiveContainer → Quellen.dylib laden**. Der JinSB-Eintrag ist optional. Er öffnet nur die von dir gewählte Adresse. Falls deine JinSB-Version die Auswahl beibehält, wähle vor einem erneuten Download zuerst **Auswählen**.
 
 1. Sichere die Datei in der Dateien-App. Öffne in der Hauptinstanz von LiveContainer **Einstellungen → Add-ons**, damit LiveContainer den Ordner für UI-Add-ons anlegt.
 2. Öffne in LiveContainer **Tweaks → UIAddOns → + → Tweak importieren** und wähle `Quellen.dylib`. Die Erweiterung gehört in den [Ordner für UI-Add-ons](https://github.com/LiveContainer/LiveContainer/blob/527ea7ec64b4a2ac9de4016cc7d20969a32e81f1/LiveContainerSwiftUI/Models/LCAddOn.swift#L40-L57) der Hauptinstanz.
