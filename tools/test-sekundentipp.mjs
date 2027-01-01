@@ -11,9 +11,12 @@ const shift=v=>v.animations.get(move)?.f.toValue||0
 
 function setup({text='21:43',identifier='bell.slash.fill',kind='STUIStatusBarStringView',settings={},
    rect=[49,21,46,22],bounds=[0,0,402,874],lock=false,ancestor='STUIStatusBarForegroundView',
+   start=new Date(2026,0,12,21,43,7,500).getTime(),prominent=null,events=true,
    secondary=[100,25,14,14],clockHidden=false,bellHidden=false,parentInteractive=true,reduce=false,secondsWidth=26,fontSize=17,island=0,guide=0}={}) {
   let prefs,switched,hook,moved,locked=lock,scans=0
-  let now=new Date(2026,0,12,17,48,7,500).getTime()
+  let now=start
+  const callbacks=new Map()
+  const state={awake:true,cover:false,editing:false,transitioning:false,passcode:false,alwaysOn:false}
   const queued=[],timers=[],calls=[],fallbacks=[],registered=[],clocks=[]
   const ink={name:'white'}
   function native(fields) {
@@ -28,7 +31,9 @@ function setup({text='21:43',identifier='bell.slash.fill',kind='STUIStatusBarStr
       addAnimation_forKey_(a,key){obj.animations.set(key,a)},
       removeAnimationForKey_(key){obj.animations.delete(key)},
       font:()=>face,intrinsicContentSize:()=>k===kind?[f.frame[2],f.frame[3]]:[secondsWidth,21],
-      ...native({classForCoder:native({description:k}),font:face,
+      ...native({classForCoder:native({description:k}),font:face,text:()=>f.text,
+        clipsToBounds:()=>f.clips,usesEditingLayout:()=>state.editing,
+        timeView:()=>f.clock,date:()=>f.date,displayDate:()=>f.displayDate,textLabel:()=>f.textLabel,
         lineHeight:fontSize+4,layoutGuides:k===ancestor?guides:[],
         'removeAnimationForKey:':key=>obj.animations.delete(key),
         safeAreaInsets:[59,0,34,0],intrinsicContentSize:()=>obj.intrinsicContentSize(),
@@ -43,7 +48,10 @@ function setup({text='21:43',identifier='bell.slash.fill',kind='STUIStatusBarStr
       isEqual_:v=>v===obj,tag:()=>f.tag,
       bounds:()=>[0,0,...f.frame.slice(2)],window:()=>obj===win?obj:obj.parent?.window(),
       isHidden:()=>!!f.hidden,alpha:()=>f.alpha??1,isUserInteractionEnabled:()=>f.interactive,
-      textColor:()=>ink,text:()=>f.text,convertRect_toView_:r=>obj===win||k===ancestor?r:f.frame
+      textColor:()=>ink,text:()=>f.text,convertRect_toView_:(r,dest)=>{
+        if (obj===win && dest?.kind===hostKind) return [r[0]-dest.f.frame[0],r[1]-dest.f.frame[1],r[2],r[3]]
+        return obj===win||k===ancestor?r:f.frame
+      }
     },{get(t,key){if(typeof key==='string' && /^set[A-Z][a-zA-Z]*_$/.test(key))return value=>{
       if(k===kind && ['setText_','setHidden_','setFont_','setFrame_','setTransform_'].includes(key))assert.fail('native clock must stay intact')
       if(k==='STUIStatusBarImageView' && ['setFrame_','setTransform_'].includes(key))assert.fail('do not move model frames')
@@ -51,24 +59,44 @@ function setup({text='21:43',identifier='bell.slash.fill',kind='STUIStatusBarStr
     };return t[key]}})
     return obj
   }
+  const hostKind=prominent?.legacy?'SBFLockScreenDateView':'CSProminentDisplayView'
   const win=ui('UIWindow'), bar=ui(ancestor,{interactive:parentInteractive})
   const clock=ui(kind,{text,frame:rect,hidden:clockHidden,interactive:false})
   const bell=ui('STUIStatusBarImageView',{frame:secondary,id:identifier,hidden:bellHidden})
   win.addSubview_(bar);bar.addSubview_(clock);bar.addSubview_(bell);clocks.push(clock)
   if(island)bar.addSubview_(ui('DynamicIslandView',{frame:[island,12,402-island*2,36]}))
+  const host=ui(hostKind,{frame:prominent?.host||bounds})
+  const big=ui('CSProminentTimeView',{frame:prominent?.rect||[0,89,402,324],text:prominent?.text})
+  if(prominent){
+    win.addSubview_(host);host.addSubview_(big)
+    if(!prominent.fallback)host.f.clock=big
+    clocks.push(host,big)
+  }
+  const selectors=events?native({'instancesRespondToSelector:':()=>true}):{}
   const cls=k=>{
     if(k==='AXSettings')return native({sharedInstance:native({reduceMotionEnabled:reduce})})
     if(k==='CABasicAnimation')return {animationWithKeyPath_:path=>ui('CABasicAnimation',{path})}
-    if(k==='SBLockScreenManager')return native({sharedInstance:native({isUILocked:()=>locked})})
+    if(k==='SBLockScreenManager')return native({sharedInstance:native({isUILocked:()=>locked,isPasscodeViewVisible:()=>state.passcode})})
+    if(k==='SBCoverSheetPresentationManager')return native({sharedInstance:native({isPresented:()=>state.cover,isTransitioning:()=>state.transitioning})})
+    if(k==='SBBacklightController')return native({sharedInstance:native({screenIsOn:()=>state.awake,isAlwaysOn:()=>state.alwaysOn})})
+    if(k==='UIColor')return {whiteColor:()=>ink,clearColor:()=>null,colorWithRed_green_blue_alpha_:(...rgba)=>rgba}
+    if(k==='UIGlassEffect')return prominent?.noGlass?null:native({'effectWithStyle:':style=>({style})})
+    if(['CSProminentTimeView','CSProminentDisplayView','SBFLockScreenDateView'].includes(k))
+      return prominent && (k===hostKind || k==='CSProminentTimeView')?selectors:null
     if(k==='UIFont')return {monospacedDigitSystemFontOfSize_weight_:(n,w)=>({n,w,mono:true}),systemFontOfSize_weight_:n=>({n})}
     if((k==='STUIStatusBarStringView'||k==='_UIStatusBarStringView') && k!==kind)return null
-    return {alloc:()=>ui(k)}
+    return {...(k===kind?selectors:{}),alloc:()=>ui(k)}
   }
   script.runInNewContext({
     cls,device:{model:'iPhone 18 Pro',scale:3},Date:class extends Date {static now(){return now}},
     views:k=>{scans++;return clocks.filter(c=>c.kind===k && c.window())},
-    hook:(k,s,fn)=>{registered.push(k+'.'+s);if(s==='didMoveToWindow')moved=fn;else hook=fn;return true},
-    after:(delay,fn)=>queued.push({fn,delay}),every:(delay,fn)=>{
+    hook:(k,s,fn)=>{
+      registered.push(k+'.'+s);callbacks.set(k+'.'+s,fn)
+      if(s==='didMoveToWindow' && k===kind)moved=fn
+      if(s==='endRefreshing')hook=fn
+      return true
+    },
+    after:(delay,fn)=>queued.push({fn,delay,due:now+Math.round(delay*1000)}),every:(delay,fn)=>{
       const timer={delay,fn,active:true};timers.push(timer);return ()=>{timer.active=false}
     },
     whenGone:(v,s,val)=>fallbacks.push([v,s,val]),
@@ -98,7 +126,25 @@ function setup({text='21:43',identifier='bell.slash.fill',kind='STUIStatusBarStr
     for(const t of timers.slice())if(t.active)t.fn()
     for(const t of queue)t.fn()
   }
+  function advance(ms) {
+    const end=now+ms
+    for(;;) {
+      queued.sort((a,b)=>a.due-b.due)
+      if (!queued.length || queued[0].due>end) break
+      const task=queued.shift()
+      now=task.due
+      task.fn()
+    }
+    now=end
+  }
+  function change(v,text,key='setText:'){
+    const apply=()=>{v.f.text=text}
+    const setter=callbacks.get(v.kind+'.'+key)
+    if(setter)setter(v,apply,text)
+    else apply()
+  }
   return {win,bar,bell,clock,button,buttons,face,clip,display,tap,tick,labels,switched,prefs,settings,registered,
+    host,big,state,advance,change,badge:()=>host.children.find(v=>v.kind==='UIView'),jump:t=>{now=t;prefs()},
     timers,queued,fallbacks,calls,gesture,secondBar,flushAttach,notifyMove:()=>moved(clock,()=>{}),
     setWidth:x=>secondsWidth=x,scans:()=>scans,lock:v=>{locked=v},ui,
     unrelated:()=>hook(ui('UIRefreshControl',{tag:17388043}),()=>calls.push('forward')),
@@ -106,11 +152,12 @@ function setup({text='21:43',identifier='bell.slash.fill',kind='STUIStatusBarStr
 }
 
 test('Seconds stays in SpringBoard under its independent id and uses an independent receiver',()=>{
-  assert.equal(meta.id,'io.github.mattisklein.seconds.bar');assert.equal(meta.version,'0.3.1')
+  assert.equal(meta.id,'io.github.mattisklein.seconds.bar');assert.equal(meta.version,'0.4.0')
   assert.equal(meta.name,'Seconds');assert.equal(meta.app,undefined)
   assert.equal(meta.prefs.find(v=>v.key==='hideSilent').default,false)
   const a=setup()
-  assert.deepEqual(a.registered,['UIRefreshControl.endRefreshing','STUIStatusBarStringView.didMoveToWindow'])
+  assert.deepEqual(a.registered,['UIRefreshControl.endRefreshing','STUIStatusBarStringView.didMoveToWindow',
+    'STUIStatusBarStringView.setText:','STUIStatusBarStringView.setAttributedText:'])
   assert.deepEqual(a.labels(),[':07']);assert.equal(a.buttons().length,1)
   a.unrelated();assert.deepEqual(a.calls,['forward'])
 })
@@ -388,4 +435,191 @@ test('legacy timeout preferences no longer apply, even after explicitly enabling
   a.tick(3000);a.replace();a.prefs();a.tick(2000)
   assert.deepEqual(a.labels(),[':22'])
   a.tick(180000);assert.deepEqual(a.labels(),[':22'])
+})
+
+const at=(hh,mm,ss,ms=0)=>new Date(2026,0,12,hh,mm,ss,ms).getTime()
+const prominentText=a=>a.badge()?.children.find(v=>v.kind==='UILabel')?.f.text
+test('native minute and seconds change together on early and late UIKit updates',()=>{
+  for (const key of ['setText:','setAttributedText:']) {
+    for (const delay of [-120,0,15,120,390,780]) {
+      const a=setup({text:'21:59',start:at(21,59,58,900)})
+      const dx=shift(a.bell), b=a.button()
+      a.advance(1100+delay)
+      assert.equal(a.button().f.accessibilityValue,'21:59:59')
+      assert.deepEqual(a.labels(),[':59'])
+      a.change(a.clock,'22:00',key)
+      assert.equal(a.button(),b)
+      assert.equal(a.button().f.accessibilityValue,'22:00:00')
+      assert.deepEqual(a.labels(),[':00'])
+      assert.equal(shift(a.bell),dx)
+      assert.equal(a.clip().animations.size,0)
+      a.advance(1010-delay)
+      assert.equal(a.button().f.accessibilityValue,'22:00:01')
+      assert.equal(a.queued.length,1)
+    }
+  }
+})
+test('minute rollover works for localized numerals, 12 h, midnight and the measurement fallback',()=>{
+  for (const [before,after,oldSec,newSec] of [
+    ['11:59 PM','12:00 AM',' 59 s',' 00 s'],['23:59','00:00',':59',':00'],
+    ['٢٣:٥٩','٠٠:٠٠',':٥٩',':٠٠'],['23.59','00.00','.59','.00']
+  ]) {
+    const a=setup({start:at(23,59,59,800),text:before})
+    a.setWidth(0)
+    a.advance(300)
+    assert.deepEqual(a.labels(),[oldSec])
+    a.change(a.clock,after)
+    assert.deepEqual(a.labels(),[newSec])
+    a.setWidth(26)
+    a.advance(200)
+    assert.deepEqual(a.labels(),[newSec])
+  }
+})
+test('if UIKit setters are unavailable, retry the same label without rescanning or leaving timers',()=>{
+  const a=setup({start:at(21,43,59,900),events:false})
+  a.advance(210)
+  const scans=a.scans()
+  assert.deepEqual(a.labels(),[':59'])
+  a.clock.f.text='21:44'
+  a.advance(40)
+  assert.deepEqual(a.labels(),[':00'])
+  assert.equal(a.scans(),scans)
+  assert.equal(a.queued.length,1)
+  a.jump(at(21,45,0,10))
+  assert.equal(a.queued.length,3)
+  a.switched(false)
+  a.advance(2000)
+  assert.equal(a.queued.length,0)
+  assert.equal(a.buttons().length,0)
+})
+test('coexisting bars adopt the same minute independently and skip stale probes after time jumps',()=>{
+  const a=setup({start:at(21,43,59,950)})
+  const b=a.secondBar()
+  a.advance(100)
+  a.change(b.clock,'21:44')
+  assert.deepEqual(a.buttons().map(v=>v.f.accessibilityValue),['21:43:59','21:44:00'])
+  a.change(a.clock,'21:44')
+  a.advance(300)
+  assert.deepEqual(a.buttons().map(v=>v.f.accessibilityValue),['21:44:00','21:44:00'])
+  a.clock.f.text='08:22'
+  a.jump(at(8,22,32))
+  assert.equal(a.button().f.accessibilityValue,'08:22:32')
+  a.clock.f.text='23:31'
+  a.jump(at(23,31,9))
+  assert.equal(a.button().f.accessibilityValue,'23:31:09')
+})
+
+test('stretched 402 pt glass clock stays native, with one noninteractive seconds field underneath',()=>{
+  const a=setup({prominent:{text:'20:17'},lock:true,start:at(20,17,8,90)})
+  const root=a.badge(), [glass,digits]=root.children
+  assert.deepEqual([...root.f.frame],[304,419,66,42])
+  assert.equal(glass.kind,'UIVisualEffectView')
+  assert.equal(glass.f.effect.style,0)
+  assert.equal(digits.f.font.mono,true)
+  assert.equal(digits.f.font.n,26)
+  assert.equal(digits.f.text,':08')
+  assert.ok([root,glass,digits].every(v=>v.f.userInteractionEnabled===false && v.f.isAccessibilityElement===false))
+  assert.equal(a.big.f.text,'20:17')
+  assert.equal(a.big.f.hidden,undefined)
+  assert.equal(a.big.children.length,0)
+  assert.equal(a.fallbacks.filter(([v])=>v===root).length,2)
+  a.advance(2000)
+  assert.equal(prominentText(a),':10')
+  assert.equal(a.badge(),root)
+  a.switched(false)
+  assert.equal(a.badge(),undefined)
+  assert.equal(a.big.parent,a.host)
+  a.switched(true)
+  assert.equal(a.badge(),root)
+})
+test('clock positioning, sizes, glass fallback and independent lock switch',()=>{
+  for (const [align,x] of [['Rechts',284],['Mitte',158],['Links',32],[1,158],[2,32]]) {
+    const a=setup({lock:true,prominent:{fallback:true,noGlass:true},settings:{lockAlign:align,lockSize:55}})
+    const root=a.badge()
+    assert.deepEqual([...root.f.frame],[x,419,86,56])
+    assert.equal(root.children.length,1)
+    assert.equal(root.f.backgroundColor[3],0.4)
+    a.settings.lockGlass=false;a.settings.lockSize=16;a.prefs()
+    assert.equal(root.f.backgroundColor,null)
+    assert.deepEqual([...root.f.frame].slice(2),[40,26])
+    a.settings.lockSeconds=false;a.prefs()
+    assert.equal(a.badge(),undefined)
+    assert.deepEqual(a.labels(),[':07'])
+    a.settings.lockSeconds=true;a.prefs()
+    assert.equal(a.badge(),root)
+  }
+})
+test('live resize, a widget, clipping and off-center older date hosts',()=>{
+  const a=setup({lock:true,prominent:{legacy:true,host:[10,60,382,430],rect:[46,120,310,120]}})
+  assert.deepEqual([...a.badge().f.frame],[280,186,66,42])
+  const widget=a.ui('ComplicationView',{frame:[280,245,88,68]})
+  a.host.addSubview_(widget)
+  a.advance(1000)
+  assert.deepEqual([...a.badge().f.frame],[158,186,66,42])
+  widget.f.frame=[20,245,360,68];a.advance(1000)
+  assert.equal(a.badge(),undefined)
+  a.big.f.frame=[46,120,310,278];a.advance(1000)
+  assert.deepEqual([...a.badge().f.frame],[280,344,66,42])
+  a.host.f.clips=true;a.host.f.frame=[10,60,382,340];a.advance(1000)
+  assert.equal(a.badge(),undefined)
+})
+test('hidden, edited, asleep, passcode and landscape clocks do not acquire a badge',()=>{
+  const a=setup({prominent:{},lock:true})
+  for(const key of ['editing','transitioning','passcode','alwaysOn','awake']) {
+    a.state[key]=key!=='awake';a.advance(1000)
+    assert.equal(a.badge(),undefined,key)
+    a.state[key]=key==='awake';a.advance(1000)
+    assert.ok(a.badge())
+  }
+  a.lock(false);a.advance(1000);assert.equal(a.badge(),undefined)
+  a.tap();a.advance(300)
+  a.state.cover=true;a.advance(1000)
+  assert.ok(a.badge());assert.deepEqual(a.labels(),[])
+  a.big.f.hidden=true;a.advance(1000)
+  assert.equal(a.badge(),undefined)
+  a.big.f.hidden=false;a.win.f.frame=[0,0,874,402];a.advance(1000)
+  assert.equal(a.badge(),undefined)
+})
+test('prominent time updates on native date, text label and clock-only fallback',()=>{
+  const a=setup({prominent:{text:'20:17'},start:at(20,17,59,900),lock:true})
+  a.advance(155)
+  assert.equal(prominentText(a),':59')
+  a.change(a.big,'20:18','setDate:')
+  assert.equal(prominentText(a),':00')
+  a.big.f.text=null
+  a.big.f.textLabel=a.ui('UILabel',{text:'٢٠:١٨'})
+  a.advance(1000)
+  assert.equal(prominentText(a),':٠١')
+  a.big.f.textLabel=null
+  a.advance(1000)
+  assert.equal(prominentText(a),':02')
+  a.big.removeFromSuperview();a.advance(1000)
+  assert.equal(a.badge(),undefined)
+})
+
+test('a late native displayDate never pairs a previous minute with :01, even after the fast probes stop',()=>{
+  const a=setup({prominent:{},start:at(21,43,59,900),lock:true})
+  const date=t=>({respondsToSelector_:s=>s==='timeIntervalSince1970',call:()=>t/1000})
+  a.host.f.displayDate=date(at(21,43,0))
+  a.advance(1150)
+  assert.equal(a.button().f.accessibilityValue,'21:43:59')
+  assert.equal(prominentText(a),':59')
+  a.change(a.clock,'21:44')
+  a.host.f.displayDate=date(at(21,44,0))
+  a.change(a.host,null,'setDisplayDate:')
+  assert.equal(a.button().f.accessibilityValue,'21:44:01')
+  assert.equal(prominentText(a),':01')
+  a.advance(1000)
+  assert.equal(a.queued.length,1)
+  assert.equal(prominentText(a),':02')
+})
+test('placeholder text clears a stale spoken value and reattaches to the restored clock',()=>{
+  const a=setup()
+  a.change(a.clock,'--:--')
+  assert.equal(a.button().f.accessibilityValue,null)
+  a.advance(25)
+  assert.equal(a.buttons().length,0)
+  a.change(a.clock,'21:43')
+  a.advance(55)
+  assert.equal(a.button().f.accessibilityValue,'21:43:07')
 })

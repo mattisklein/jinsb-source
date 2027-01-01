@@ -1,10 +1,10 @@
-// Seconds 0.3.1 · append a separately measured seconds run to the real clock.
+// Seconds 0.4.0 · status bar and prominent lock screen clocks.
 // Never rewrite, hide or scale the original time. No frame or constraint edits
 // to either native view. Temporary visual offsets expire on their own.
 (() => {
   'use strict';
   const clockTypes=['STUIStatusBarStringView','_UIStatusBarStringView'].filter(k=>!!cls(k));
-  if (!clockTypes.length) return;
+  const displays=['CSProminentDisplayView','SBFLockScreenDateView'].filter(k=>!!cls(k));
   const action='endRefreshing', tag=17388043;
   const same=(a,b)=>!!a && !!b && (a===b || a.isEqual_(b));
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
@@ -56,6 +56,47 @@
   }
   function digits(c,n) {
     return String(n).padStart(2,'0').replace(/\d/g,d=>String.fromCharCode(c.zero+Number(d)));
+  }
+  // UIKit may swap its minute slightly before or after a wall-clock tick.
+  // Couple the two readings at this edge without ever writing into iOS's label.
+  // Read wall time afresh after suspension, never advance an internal counter.
+  let probe=0, probing=false;
+  function syncFields(now) {
+    for (const slot of slots) {
+      try { slot.sync(now); } catch (_) {}
+    }
+    syncLock(now);
+  }
+  function retryEdge(ms) {
+    if (probing || !active) return;
+    const id=++probe;
+    probing=true;
+    after(ms<180?0.035:0.105,()=>{
+      if (id!==probe || !active) return;
+      probing=false;
+      syncFields(Date.now());
+    });
+  }
+  function readSecond(p,now) {
+    const date=new Date(now), second=date.getSeconds();
+    if (!p || +p.mm===date.getMinutes()) return second;
+    function matches(d) {
+      const h=d.getHours();
+      return +p.mm===d.getMinutes() && (+p.hh===h || +p.hh===(h%12||12));
+    }
+    if (second===59 && matches(new Date(now+1000))) return 0;
+    // A busy system can leave the old minute drawn for longer than a
+    // second. Keep :59 there, but bound the fast probes to the first second.
+    if (matches(new Date(now-60000))) {
+      if (second===0) retryEdge(date.getMilliseconds());
+      return 59;
+    }
+    return second;
+  }
+  function reading(p,now) {
+    const sec=digits(p,readSecond(p,now));
+    return {extra:p.suffix?' '+sec+' s':p.sep+sec,
+      spoken:p.start+p.sep+sec+p.suffix+(p.extra?', '+p.extra:'')};
   }
   function usable(v) {
     const parsed=parse(v.text());
@@ -178,7 +219,11 @@
       if (block) right=Math.min(right,block.l-3);
       return {left:Math.min(x,left),right,icon:hide?null:icon,hide:hide?icon.v:null};
     }
-    function metrics(c,now) {
+    function writeText(target,s,attrs) {
+      const str=attrs && get(cls('NSAttributedString').alloc(),'initWithString:attributes:',s,attrs);
+      if (str) target.setAttributedText_(str);else target.setText_(s);
+    }
+    function metrics(c,stamp) {
       const p=c.parsed, v=c.v;
       const source=get(v,'attributedText');
       const attrs=source && get(source,'attributesAtIndex:effectiveRange:',Math.max(0,p.start.length-1),0);
@@ -188,37 +233,32 @@
       const tint=v.textColor() || v.tintColor();
       function typeset(target,s) {
         target.setFont_(face);
-        if (attrs) {
-          const str=get(cls('NSAttributedString').alloc(),'initWithString:attributes:',s,attrs);
-          if (str) target.setAttributedText_(str);else target.setText_(s);
-        } else target.setText_(s);
+        writeText(target,s,attrs);
         if (tint) target.setTextColor_(tint);
         const measured=target.intrinsicContentSize();
         return measured && Number.isFinite(measured[0]) && measured[0]>0?ceil(measured[0]):0;
       }
-      const sec=digits(p,new Date(now).getSeconds());
       // Keep an existing AM/PM suffix intact. The small unit makes a trailing
       // seconds field unambiguous without editing the original attributed text.
-      const extra=p.suffix?' '+sec+' s':p.sep+sec;
-      const actual=typeset(display,extra);
+      const actual=typeset(display,stamp.extra);
       const sample=typeset(measure,p.suffix?' '+digits(p,58)+' s':p.sep+digits(p,58));
       const native=get(v,'intrinsicContentSize');
       const base=(!p.extra && native && native[0]>0)?native[0]:typeset(measure,p.start+p.suffix);
       if (!base || !actual || !sample || line<7 || line>40) return null;
       return {line,base:Math.min(c.rect[2],base),width:ceil(Math.max(actual,sample)+1/scale),
-        spoken:p.start+p.sep+sec+p.suffix+(p.extra?', '+p.extra:'')};
+        spoken:stamp.spoken};
     }
     function plan(c,now) {
-      const m=metrics(c,now);
+      const stamp=reading(c.parsed,now);
+      const m=metrics(c,stamp);
       if (!m) {
         // UIKit can report zero intrinsic size while exchanging attributed
         // strings. Reuse measured geometry for one sample, never past a move.
         if (run && !grace && run.geometry===c.rect.join(',')) {
           grace=true;
           const held=run.measurement;
-          const next=digits(c.parsed,new Date(now).getSeconds());
-          display.setText_(c.parsed.suffix?' '+next+' s':c.parsed.sep+next);
-          return layout(c,{...held,spoken:c.parsed.start+c.parsed.sep+next+c.parsed.suffix});
+          display.setText_(stamp.extra);
+          return layout(c,{...held,spoken:stamp.spoken});
         }
         note('Schrift nicht messbar.');return null;
       }
@@ -392,6 +432,25 @@
       }
       if (!same(button.superview(),c.host)) c.host.addSubview_(button);
     }
+    // Text-only fast path inside the native minute update. No view traversal
+    // or layout changes while UIKit is still applying the new time.
+    function sync(now) {
+      if (!active || !seconds || !run || !attached) return;
+      const p=parse(attached.v.text());
+      if (!p) {
+        button.setAccessibilityValue_(null);
+        run.spoken=null;
+        changed();
+        return;
+      }
+      const stamp=reading(p,now);
+      if (display.text()!==stamp.extra) {
+        const attrs=get(get(display,'attributedText'),'attributesAtIndex:effectiveRange:',0,0);
+        writeText(display,stamp.extra,attrs);
+      }
+      if (run.spoken!==stamp.spoken) button.setAccessibilityValue_(stamp.spoken);
+      run.spoken=stamp.spoken;
+    }
     function acceptsTap() {
       if (!attached || !attached.interactive || !gesture.isEnabled() || gesture.state()!==3 ||
           !same(gesture.view(),button) || !same(button.superview(),attached.host)) return false;
@@ -402,7 +461,185 @@
       return x>=0 && y>=0 && x<=w && y<=h;
     }
     makeControls();
-    return {draw,unmount,acceptsTap,receiver,button,clock:()=>attached && attached.v};
+    return {draw,sync,unmount,acceptsTap,receiver,button,clock:()=>attached && attached.v};
+  }
+
+  // A separate, non-interactive field in the prominent display's coordinates.
+  // Leave the native time (including stretched Liquid Glass), date and widgets alone.
+  const enabled=key=>{const value=pref(key);return value!==false && value!==0;};
+  let badge=null, lockClock=null;
+  function sheetVisible() {
+    if (!enabled('lockSeconds')) return false;
+    const light=get(cls('SBBacklightController'),'sharedInstance');
+    const on=get(light,'screenIsOn');
+    if (on===false || on===0 || get(light,'isAlwaysOn')) return false;
+    const sheet=get(cls('SBCoverSheetPresentationManager'),'sharedInstance');
+    const mgr=get(cls('SBLockScreenManager'),'sharedInstance');
+    return !get(sheet,'isTransitioning') && !get(mgr,'isPasscodeViewVisible') &&
+      !!(get(mgr,'isUILocked') || get(mgr,'isLocked') || get(sheet,'isPresented'));
+  }
+  function inspectTime(clock,host) {
+    if (!clock || !host || same(host,clock) || get(host,'usesEditingLayout')) return null;
+    const win=clock.window();
+    if (!win || !same(win,host.window())) return null;
+    const [,,W,H]=win.bounds();
+    const r=geometry(clock,win);
+    if (!r || W<280 || W>640 || H<=W || r[2]<55 || r[3]<35 || r[3]>H*0.58 ||
+        r[1]<0 || r[1]>H*0.55 || r[0]+r[2]/2<0 || r[0]+r[2]/2>W) return null;
+    const path=[];
+    let found=false;
+    for (let v=clock;v && path.length<30;v=v.superview()) {
+      if (v.isHidden() || v.alpha()<0.05 || /Passcode|AlwaysOn|PosterEditor|Customize|StandBy/.test(nameOf(v))) return null;
+      if (same(v,host)) found=true;
+      path.push(v);
+      if (same(v,win)) return found?{clock,host,win,r,W,H,path}:null;
+    }
+    return null;
+  }
+  function locateTime() {
+    if (lockClock) {
+      const current=inspectTime(lockClock.clock,lockClock.host);
+      if (current) return current;
+    }
+    for (const kind of displays) {
+      for (const host of views(kind)||[]) {
+        for (const sel of ['timeView','timeLabel','_timeLabel']) {
+          const candidate=inspectTime(get(host,sel),host);
+          if (candidate) return candidate;
+        }
+      }
+    }
+    if (cls('CSProminentTimeView')) {
+      for (const clock of views('CSProminentTimeView')||[]) {
+        for (let host=clock.superview(),i=0;host && i<12;host=host.superview(),i++) {
+          if (!displays.includes(nameOf(host).split('.').pop())) continue;
+          const candidate=inspectTime(clock,host);
+          if (candidate) return candidate;
+          break;
+        }
+      }
+    }
+    return null;
+  }
+  function badgeFrame(c,w,h) {
+    const {W,H,r,win,host,path}=c;
+    const safe=get(win,'safeAreaInsets')||[0,0,0,0];
+    const y=ceil(r[1]+r[3]+6), margin=Math.min(32,Math.round(W*0.08));
+    const left=Math.max(margin,r[0]),right=Math.min(W-margin,r[0]+r[2])-w;
+    const center=(left+right)/2;
+    const pos=pref('lockAlign');
+    const xs=pos==='Links'||pos===2?[left,center,right]:pos==='Mitte'||pos===1?[center,right,left]:[right,center,left];
+    if (right<left || y+h>H-(safe[2]||0)-16) return null;
+    const obstacles=[], clips=[];
+    let above=false;
+    for (let i=1;i<path.length;i++) {
+      const parent=path[i];
+      if (same(parent,host)) above=true;
+      if (above && get(parent,'clipsToBounds')) {
+        const clip=geometry(parent,win);
+        if (!clip) return null;
+        clips.push(clip);
+      }
+      // Only inspect geometry of nearby siblings. Never read a notification or widget.
+      for (const item of parent.subviews()||[]) {
+        if (same(item,path[i-1]) || (badge && same(item,badge.root)) || item.isHidden() || item.alpha()<0.05) continue;
+        const box=geometry(item,win);
+        if (!box || box[1]+box[3]<=y-3 || box[1]>=y+h+3 || box[3]>H*0.44) continue;
+        if (!above || same(parent,host) || /Complication|Widget|Notification|ShortLook|MediaControls|Platter|LiveActivity/.test(nameOf(item))) obstacles.push(box);
+      }
+      if (same(parent,win)) break;
+    }
+    for (let x of xs) {
+      x=ceil(x);
+      if (clips.some(([l,t,a,b])=>x<l || y<t || x+w>l+a || y+h>t+b)) continue;
+      if (obstacles.some(([l,,a])=>x+w+3>l && x<l+a+3)) continue;
+      const frame=win.convertRect_toView_([x,y,w,h],host);
+      if (valid(frame) && Math.abs(frame[2]-w)<1 && Math.abs(frame[3]-h)<1) return frame;
+    }
+    return null;
+  }
+  function buildBadge() {
+    function make(kind) {
+      const v=cls(kind).alloc().initWithFrame_([0,0,1,1]);
+      v.setUserInteractionEnabled_(false);
+      v.setIsAccessibilityElement_(false);
+      return v;
+    }
+    const root=make('UIView'), text=make('UILabel'), colors=cls('UIColor');
+    root.setHidden_(true);
+    whenGone(root,'setHidden:',1);whenGone(root,'removeFromSuperview',0);
+    const tint=colors.colorWithRed_green_blue_alpha_(0.055,0.06,0.105,0.40);
+    let glass=null;
+    try {
+      const effect=get(cls('UIGlassEffect'),'effectWithStyle:',0);
+      if (effect) {
+        get(effect,'setTintColor:',tint);
+        const view=make('UIVisualEffectView');
+        view.setEffect_(effect);
+        root.addSubview_(view);
+        glass=view;
+      }
+    } catch (_) { /* use the translucent background on older systems */ }
+    text.setTextColor_(colors.whiteColor());
+    text.setTextAlignment_(1);
+    text.setShadowColor_(colors.colorWithRed_green_blue_alpha_(0,0,0,0.33));
+    text.setShadowOffset_([0,1/scale]);
+    root.addSubview_(text);
+    return {root,text,glass,tint};
+  }
+  function clearLock() {
+    lockClock=null;
+    if (badge && badge.root.superview()) {
+      badge.root.setHidden_(true);
+      badge.root.removeFromSuperview();
+    }
+  }
+  function syncLock(now) {
+    if (!lockClock || !badge) return;
+    try {
+      const {clock,host}=lockClock;
+      let p=parse(get(clock,'text')) || parse(get(get(clock,'textLabel'),'text')) ||
+        parse(get(clock,'accessibilityLabel'));
+      if (!p) {
+        const stamp=get(clock,'displayDate') || get(host,'displayDate') || get(clock,'date') || get(host,'date');
+        const t=stamp instanceof Date?stamp.getTime()/1000:get(stamp,'timeIntervalSince1970');
+        if (Number.isFinite(t) && Math.abs(now-t*1000)<62000) {
+          const d=new Date(t*1000);
+          p={hh:d.getHours(),mm:d.getMinutes(),zero:48,sep:':'};
+        }
+      }
+      const value=(p?p.sep:':')+digits(p||{zero:48},readSecond(p,now));
+      if (value!==badge.value) {badge.text.setText_(value);badge.value=value;}
+    } catch (_) { clearLock(); }
+  }
+  function updateLock() {
+    if (!sheetVisible()) return clearLock();
+    const c=locateTime();
+    if (!c) return clearLock();
+    const size=clamp(Math.round(Number(pref('lockSize'))||26),16,34);
+    const w=2*Math.ceil(1.25*size), h=2*Math.ceil(0.8*size);
+    const frame=badgeFrame(c,w,h);
+    if (!frame) return clearLock();
+    if (!badge) badge=buildBadge();
+    const {root,glass,text,tint}=badge, panel=enabled('lockGlass');
+    const key=[size,panel,...frame].join(',');
+    if (key!==badge.key) {
+      root.setFrame_(frame);
+      root.layer().setCornerRadius_(h/2);
+      root.setClipsToBounds_(true);
+      root.setBackgroundColor_(panel && !glass?tint:cls('UIColor').clearColor());
+      if (glass) {
+        glass.setFrame_([0,0,w,h]);glass.layer().setCornerRadius_(h/2);
+        glass.setClipsToBounds_(true);glass.setHidden_(!panel);
+      }
+      text.setFrame_([0,0,w,h]);
+      text.setFont_(cls('UIFont').monospacedDigitSystemFontOfSize_weight_(size,0.22));
+      badge.key=key;
+    }
+    if (!same(root.superview(),c.host)) c.host.addSubview_(root);
+    lockClock=c;
+    syncLock(Date.now());
+    if (lockClock) root.setHidden_(false);
   }
 
   function detach(slot) {
@@ -412,8 +649,10 @@
   function update(transition=false) {
     if (!active || refreshing) return;
     refreshing=true;
+    const started=Date.now();
     try {
-      const locked=isLocked(), now=Date.now();
+      try { updateLock(); } catch (_) { clearLock();note('Große Uhr noch nicht verfügbar.'); }
+      const locked=isLocked();
       const candidates=[];
       function consider(v) {
         if (!v || candidates.length>=6 || candidates.some(c=>same(c.v,v))) return;
@@ -435,21 +674,26 @@
         let slot=slots.find(s=>same(s.clock(),c.v)) || slots.find(s=>!s.clock());
         try {
           if (!slot) {slot=createSlot(slots.length);slots.push(slot);}
-          slot.draw(c,now,transition);
+          slot.draw(c,Date.now(),transition);
         } catch (_) {
           if (slot) detach(slot);
           note('Statusleiste wird beim nächsten Wechsel erneut geprüft.');
         }
       }
     } catch (_) {note('Statusleiste nicht verfügbar.');}
-    finally {refreshing=false;}
+    finally {
+      refreshing=false;
+      const now=Date.now();
+      // Geometry discovery can span a tick during wake or an app switch.
+      if (Math.floor(started/1000)!==Math.floor(now/1000)) syncFields(now);
+    }
   }
   function schedule() {
     const id=++serial;
     if (!active) return;
     const now=Date.now();
-    const next=seconds?1010-now%1000:1250;
-    after(Math.max(0.04,next/1000),()=>{
+    const next=seconds || lockClock?1002-now%1000:1000;
+    after(Math.max(0.02,next/1000),()=>{
       if (id!==serial || !active) return;
       update();schedule();
     });
@@ -476,18 +720,38 @@
     seconds=!seconds;
     update(true);schedule();
   }
-  if (!hook('UIRefreshControl',action,(obj,original)=>{
+  hook('UIRefreshControl',action,(obj,original)=>{
     const slot=slots[obj.tag()-tag];
     if (!active || !slot || !same(obj,slot.receiver)) return original();
     try {tapped(slot);} catch (_) {changed();}
-  })) return;
-  for (const kind of clockTypes) {
+  });
+  for (const kind of [...clockTypes,...displays]) {
     try {hook(kind,'didMoveToWindow',(_,orig)=>{orig();changed();});} catch (_) {}
+  }
+  // Observe only clock classes. Publish :00 in the same UIKit update as
+  // the minute. Never hook a generic UILabel or time formatter.
+  for (const kind of [...clockTypes,...displays,'CSProminentTimeView']) {
+    const status=clockTypes.includes(kind);
+    for (const key of status?['setText:','setAttributedText:']:['setDate:','setDisplayDate:']) {
+      if (!get(cls(kind),'instancesRespondToSelector:',key)) continue;
+      try {
+        hook(kind,key,(obj,orig)=>{
+          orig();
+          if (!active || refreshing) return;
+          try {
+            if (status) {
+              const s=slots.find(slot=>same(slot.clock(),obj));
+              if (s) s.sync(Date.now());
+            } else if (lockClock && (same(obj,lockClock.clock) || same(obj,lockClock.host))) syncLock(Date.now());
+          } catch (_) { changed(); }
+        });
+      } catch (_) { /* the second-aligned timer also checks the minute */ }
+    }
   }
   onSwitch(on=>{
     if (active===!!on) return;
     active=!!on;
-    if (!active) {++serial;++layoutSerial;pending=false;clear();return;}
+    if (!active) {++serial;++layoutSerial;++probe;probing=pending=false;clear();clearLock();return;}
     seconds=true;lastTap=-Infinity;
     update();schedule();
   });

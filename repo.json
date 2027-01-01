@@ -29,13 +29,13 @@
     {
       "id": "io.github.mattisklein.seconds.bar",
       "name": "Seconds",
-      "version": "0.3.1",
+      "version": "0.4.0",
       "author": "mattisklein",
-      "description": "Sekunden erscheinen automatisch neben der Originaluhr. Tippe auf die Uhr, um sie aus- oder wieder einzublenden. Wischen, App-Wechsel und Sperren behalten deine Auswahl bei.",
+      "description": "Zeigt Sekunden in der Statusleiste und unter der großen Sperrbildschirmuhr. Tippe auf die kleine Uhr zum Umschalten. Für die große Uhr kannst du Größe, Position und Glas einstellen.",
       "section": "Status Bar",
-      "file": "packages/io.github.mattisklein.seconds.bar-0.3.1.json",
-      "sha256": "588f0fd6886ec3f6e02ef097b8a7c68d18d30bfaa9af1d4e71da2927d8756b95",
-      "icon": "icons/io.github.mattisklein.seconds.bar-0.3.1.png"
+      "file": "packages/io.github.mattisklein.seconds.bar-0.4.0.json",
+      "sha256": "0bc547b54374c6a4bd5038ed4e6f99e382ec43fa8d77902437ee195d36deec4d",
+      "icon": "icons/io.github.mattisklein.seconds.bar-0.4.0.png"
     }
   ],
   "icon": "icons/source-3ab43998e7f1a290.png"

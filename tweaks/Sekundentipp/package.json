@@ -1,14 +1,18 @@
 {
   "id": "io.github.mattisklein.seconds.bar",
   "name": "Seconds",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "author": "mattisklein",
   "section": "Status Bar",
-  "description": "Sekunden erscheinen automatisch neben der Originaluhr. Tippe auf die Uhr, um sie aus- oder wieder einzublenden. Wischen, App-Wechsel und Sperren behalten deine Auswahl bei.",
+  "description": "Zeigt Sekunden in der Statusleiste und unter der großen Sperrbildschirmuhr. Tippe auf die kleine Uhr zum Umschalten. Für die große Uhr kannst du Größe, Position und Glas einstellen.",
   "prefs": [
     { "kind": "switch", "key": "hideSilent", "title": "Stumm-Symbol während der Sekundenanzeige ausblenden", "default": false },
     { "kind": "switch", "key": "animate", "title": "Sekunden beim Tippen sanft ein- und ausblenden", "default": true },
-    { "kind": "note", "title": "Die Originalgröße bleibt erhalten. Bei Platzmangel erscheinen die Sekunden wieder, sobald sie hineinpassen. Nur erkannte Stumm-Symbole lassen sich ausblenden." },
-    { "kind": "note", "title": "Für Statusleisten von SpringBoard. Beim Sperren bleibt eine sichtbare kleine Statusuhr ergänzt. Die große Sperrbildschirm-Uhr bleibt unverändert." }
+    { "kind": "note", "title": "Ein Tipp auf die kleine Uhr schaltet nur die Sekunden in der Statusleiste um. Die große iOS-Uhr behält ihre Größe und ihren Stil." },
+    { "kind": "switch", "key": "lockSeconds", "title": "Sekunden auf dem Sperrbildschirm", "default": true },
+    { "kind": "choice", "key": "lockAlign", "title": "Unter der großen Uhr", "options": ["Rechts", "Mitte", "Links"], "default": "Rechts" },
+    { "kind": "slider", "key": "lockSize", "title": "Schriftgröße der Sekunden", "min": 16, "max": 34, "default": 26 },
+    { "kind": "switch", "key": "lockGlass", "title": "Glashintergrund", "default": true },
+    { "kind": "note", "title": "Wenn Widgets den Platz belegen, sucht Seconds eine freie Position. Die Anzeige nimmt keine Berührungen entgegen." }
   ]
 }

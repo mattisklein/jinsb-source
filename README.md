@@ -18,7 +18,7 @@ Zieh die Liste unter **Sources** nach unten, um nach Aktualisierungen zu suchen.
 | --- | --- | --- |
 | <img src="tweaks/CineShift/icon.png" width="32" alt=""> [CineShift](tweaks/CineShift) | 0.3.0 | `io.github.mattisklein.breitbild` |
 | <img src="tweaks/OrbitDock/icon.png" width="32" alt=""> [OrbitDock](tweaks/OrbitDock) | 0.1.1 | `io.github.mattisklein.orbitdock` |
-| <img src="tweaks/Sekundentipp/icon.png" width="32" alt=""> [Seconds](tweaks/Sekundentipp) | 0.3.1 | `io.github.mattisklein.seconds.bar` |
+| <img src="tweaks/Sekundentipp/icon.png" width="32" alt=""> [Seconds](tweaks/Sekundentipp) | 0.4.0 | `io.github.mattisklein.seconds.bar` |
 
 ## CineShift für Quiche Browser
 
@@ -43,9 +43,16 @@ Im Bearbeitungsmodus siehst du alle Apps auf einmal. **Bevor du OrbitDock oder J
 
 ### Seconds
 
-Die Sekunden sind bei jedem Start von Seconds sichtbar. Ein kurzer Tipp auf die Uhr blendet sie aus oder wieder ein. Wischen, App-Wechsel und Sperren ändern diese Auswahl nicht. Die Statusuhr der Mitteilungszentrale wird ebenfalls berücksichtigt. Falls iOS den Text oder das Layout während des Übergangs erst später bereitstellt, prüft Seconds nach 60 und 240 Millisekunden noch einmal nach. Für ein Update die Quelle aktualisieren, in JinSB das Update installieren und bei einem Hinweis auf eine noch geladene Version die laufende JinSB-Sitzung neu starten. Wer noch eine ältere Ausgabe mit anderer Paket-ID hat, sollte diese vorher deaktivieren.
+**Sperrbildschirm**
+Seconds zeigt die Sekunden standardmäßig rechts unter der großen Uhr in einem kleinen Glasfeld. Die gestreckten Ziffern, das Datum und die Widgets behalten ihre Position. Wähle in JinSB die Ausrichtung, die Schriftgröße von 16 bis 34 Punkten und den Glashintergrund. Auf Systemen ohne nativen Glaseffekt ist der Hintergrund halbtransparent. Die Anzeige nimmt keine Berührungen entgegen. Wenn ein erkanntes Widget im Weg ist, sucht Seconds einen freien Platz unter der Uhr. Fehlt der Platz, bleibt das Feld ausgeblendet.
 
-Seconds erhält Schrift und Größe der Uhr. Das Nachbarsymbol rückt bei Bedarf zur Seite. Ein erkanntes Stumm-Symbol lässt sich ausblenden. Die Animation beim Tippen kannst du abschalten. Der Tweak ergänzt die sichtbare kleine Statusuhr von SpringBoard, sofern der Platz reicht. Er zeichnet keine Uhr über Vollbild-Apps oder die große Sperrbildschirmuhr.
+**Statusleiste**
+Die Sekunden sind bei jedem Start sichtbar. Ein kurzer Tipp auf die kleine Uhr schaltet die Sekunden dort um. Wischen, App-Wechsel und Sperren erhalten die Auswahl. Die große Uhr hat einen eigenen Schalter. In der Statusleiste bleiben Schrift und Größe erhalten. Das Nachbarsymbol rückt bei Bedarf zur Seite. Die Animation und die Anzeige des Stumm-Symbols lassen sich abschalten.
+
+**Minutenwechsel**
+Seconds gleicht die Sekunden mit der von iOS angezeigten Minute ab. Wenn die alte Minute noch sichtbar ist, bleibt auch die Sekundenanzeige kurz bei 59. Sobald die Minute wechselt, zeigt Seconds den aktuellen Sekundenwert. Falls iOS bei einer Uhr keine auslesbare Uhrzeit liefert, richtet sich die Anzeige nach der Systemzeit.
+
+Aktualisiere die Quelle unter **Sources** und installiere das Update. Wenn JinSB die alte Version noch als geladen meldet, starte die JinSB-Sitzung neu.
 
 ## Teststand
 
