@@ -1,4 +1,4 @@
-// node tools/build.mjs AppInfo [OrbitDock]   ·   node tools/build.mjs --check
+// node tools/build.mjs Example [OrbitDock]   ·   node tools/build.mjs --check
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
@@ -56,7 +56,7 @@ function pack(folder, p) {
 function main(args) {
   const check = args.includes('--check')
   const names = args.filter(a => a !== '--check')
-  assert(check || names.length, 'Usage: node tools/build.mjs [--check] AppInfo [OrbitDock]')
+  assert(check || names.length, 'Usage: node tools/build.mjs [--check] Example [OrbitDock]')
   assert(names.every(validFolder) && new Set(names).size === names.length, 'Invalid or duplicate tweak folder')
   const source = JSON.parse(read('repo.json'))
   assert(typeof source.name === 'string' && source.name.trim() && Array.isArray(source.packages), 'Invalid repo.json')

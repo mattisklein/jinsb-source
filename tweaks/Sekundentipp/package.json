@@ -1,16 +1,14 @@
 {
   "id": "io.github.mattisklein.seconds.bar",
   "name": "Seconds",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "author": "mattisklein",
   "section": "Status Bar",
-  "description": "Tippe links oben auf die Uhr. Die Sekunden gleiten in der Originalschrift daneben. Das Nachbarsymbol rückt bei Bedarf zur Seite. Ein zweiter Tipp stellt die ursprüngliche Anzeige wieder her.",
+  "description": "Sekunden erscheinen automatisch neben der Originaluhr. Tippe auf die Uhr, um sie aus- oder wieder einzublenden. Wischen, App-Wechsel und Sperren behalten deine Auswahl bei.",
   "prefs": [
     { "kind": "switch", "key": "hideSilent", "title": "Stumm-Symbol während der Sekundenanzeige ausblenden", "default": false },
-    { "kind": "switch", "key": "timeout", "title": "Automatisch zur normalen Uhr zurückkehren", "default": false },
-    { "kind": "slider", "key": "duration", "title": "Anzeigedauer bei automatischer Rückkehr (Sekunden)", "min": 5, "max": 120, "step": 5, "default": 15 },
-    { "kind": "switch", "key": "animate", "title": "Sekunden sanft ein- und ausblenden", "default": true },
-    { "kind": "note", "title": "Seconds behält die Originalgröße und zeigt die Sekunden nur an, wenn genügend Platz bleibt. Nur eindeutig erkannte Stumm-Symbole lassen sich ausblenden." },
-    { "kind": "note", "title": "Für sichtbare Statusleisten von SpringBoard. Eine von einer App selbst gezeichnete Uhr und der Sperrbildschirm bleiben unverändert." }
+    { "kind": "switch", "key": "animate", "title": "Sekunden beim Tippen sanft ein- und ausblenden", "default": true },
+    { "kind": "note", "title": "Die Originalgröße bleibt erhalten. Bei Platzmangel erscheinen die Sekunden wieder, sobald sie hineinpassen. Nur erkannte Stumm-Symbole lassen sich ausblenden." },
+    { "kind": "note", "title": "Für Statusleisten von SpringBoard. Beim Sperren bleibt eine sichtbare kleine Statusuhr ergänzt. Die große Sperrbildschirm-Uhr bleibt unverändert." }
   ]
 }
