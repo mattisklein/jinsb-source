@@ -16,8 +16,17 @@ Zieh die Liste unter **Sources** nach unten, um nach Aktualisierungen zu suchen.
 
 | Tweak | Version | Paket-ID |
 | --- | --- | --- |
+| <img src="tweaks/CineShift/icon.png" width="32" alt=""> [CineShift](tweaks/CineShift) | 0.3.0 | `io.github.mattisklein.breitbild` |
 | <img src="tweaks/OrbitDock/icon.png" width="32" alt=""> [OrbitDock](tweaks/OrbitDock) | 0.1.1 | `io.github.mattisklein.orbitdock` |
 | <img src="tweaks/Sekundentipp/icon.png" width="32" alt=""> [Seconds](tweaks/Sekundentipp) | 0.3.1 | `io.github.mattisklein.seconds.bar` |
+
+## CineShift für Quiche Browser
+
+CineShift ist das Update für **Breitbild**. Installiere es unter **Sources** und aktiviere es unter **Apps → Quiche Browser → Inject**. Falls die vorherige Version noch läuft, beende Quiche vollständig, öffne es erneut und aktiviere CineShift wieder.
+
+Öffne in Quiche ein Video über die Vollbildtaste des iOS-Players. **Direkt quer** fordert sofort Querformat an, auch bei aktiver Ausrichtungssperre. Mit **Insel links** oder **Insel rechts** legst du fest, auf welcher Seite die Dynamic Island liegt. **Mitdrehen** folgt der vom iPhone gemeldeten Gerätelage.
+
+Beim Verlassen des Vollbilds fordert CineShift Hochformat an, selbst wenn das Video bereits im Querformat gestartet ist. Falls iOS beim Schließen noch mit der Animation beschäftigt ist, prüft CineShift die Ausrichtung erneut. Die Einstellung im Kontrollzentrum bleibt unverändert. Eingebettete Videos und Bild-in-Bild lösen keinen Wechsel ins Querformat aus. Eigene Webplayer können sich anders verhalten. iOS entscheidet, welche Drehung Quiche ausführen darf.
 
 ## System-Tweaks
 

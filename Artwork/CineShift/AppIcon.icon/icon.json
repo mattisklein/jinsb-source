@@ -1,0 +1,36 @@
+{
+  "fill": {
+    "automatic-gradient": "srgb:0.73333,0.03137,0.30980,1.00000"
+  },
+  "groups": [
+    {
+      "layers": [
+        {
+          "image-name": "landscape.svg",
+          "name": "landscape",
+          "opacity": 1,
+          "glass": true
+        },
+        {
+          "image-name": "portrait.svg",
+          "name": "portrait",
+          "opacity": 0.98,
+          "glass": true
+        }
+      ],
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.43
+      },
+      "translucency": {
+        "enabled": true,
+        "value": 0.34
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "iOS"
+    ]
+  }
+}

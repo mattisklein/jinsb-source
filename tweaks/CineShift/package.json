@@ -1,0 +1,31 @@
+{
+  "id": "io.github.mattisklein.breitbild",
+  "name": "CineShift",
+  "version": "0.3.0",
+  "author": "mattisklein",
+  "description": "Öffnet native Vollbildvideos in Quiche direkt im Querformat, auch bei aktiver Ausrichtungssperre. Beim Schließen wechselt Quiche zurück ins Hochformat. Die Sperre im Kontrollzentrum bleibt unverändert.",
+  "section": "Quiche Browser",
+  "app": "org.quiche.Browser",
+  "prefs": [
+    {
+      "kind": "choice",
+      "key": "playback",
+      "title": "Im Vollbild",
+      "options": [
+        "Direkt quer",
+        "Insel links",
+        "Insel rechts",
+        "Mitdrehen"
+      ],
+      "default": "Direkt quer"
+    },
+    {
+      "kind": "note",
+      "title": "„Direkt quer“ lässt iOS die Seite wählen. Mit „Insel links“ oder „Insel rechts“ legst du fest, wo die Dynamic Island liegt. „Mitdrehen“ folgt der Gerätelage, wenn iOS sie meldet."
+    },
+    {
+      "kind": "note",
+      "title": "Nutze die Vollbildtaste des iOS-Videoplayers. Beim Verlassen fordert CineShift immer Hochformat an. iOS entscheidet, welche Drehung möglich ist."
+    }
+  ]
+}

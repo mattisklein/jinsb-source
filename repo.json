@@ -1,7 +1,19 @@
 {
   "name": "mattisklein · JinSB",
-  "description": "Individuelle System-Tweaks für das iPhone. Öffentliche Testversionen.",
+  "description": "Tweaks für Quiche Browser, den Homescreen und die Statusleiste des iPhone. Öffentliche Testversionen.",
   "packages": [
+    {
+      "id": "io.github.mattisklein.breitbild",
+      "name": "CineShift",
+      "version": "0.3.0",
+      "author": "mattisklein",
+      "description": "Öffnet native Vollbildvideos in Quiche direkt im Querformat, auch bei aktiver Ausrichtungssperre. Beim Schließen wechselt Quiche zurück ins Hochformat. Die Sperre im Kontrollzentrum bleibt unverändert.",
+      "section": "Quiche Browser",
+      "app": "org.quiche.Browser",
+      "file": "packages/io.github.mattisklein.breitbild-0.3.0.json",
+      "sha256": "10a23474d7dd7ccc78f1c30de56f0512aebabab581b427d41b9ef5a055ccdff1",
+      "icon": "icons/io.github.mattisklein.breitbild-0.3.0.png"
+    },
     {
       "id": "io.github.mattisklein.orbitdock",
       "name": "OrbitDock",
