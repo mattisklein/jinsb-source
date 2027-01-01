@@ -4,10 +4,14 @@
 
 ## Einrichten
 
-1. Verwende `Quellen.dylib` als externes UI-Add-on in der Hauptinstanz von LiveContainer. LiveContainer erwartet die Datei im Unterordner `UIAddOns` seines Tweak-Verzeichnisses. Die Erweiterung gehört weder in eine Gast-App noch in die JinSB-Paketliste.
-2. Aktiviere die integrierte Quellenverwaltung und das Add-on in LiveContainer. Starte LiveContainer neu und blende bei Bedarf die Tabs **Quellen** und **Updates** ein.
-3. Öffne **Updates → Quellen in LiveContainer verwalten**, um im eingebauten Quellen-Tab neue Kataloge einzutragen.
-4. Kehre zu **Updates** zurück und tippe auf **Quellen prüfen**. Die Prüfung beginnt nur auf Anforderung.
+**[Quellen.dylib herunterladen · Version 0.1.0](https://raw.githubusercontent.com/mattisklein/jinsb-source/main/addons/Quellen/releases/0.1.0/Quellen.dylib)**
+
+1. Sichere die Datei in der Dateien-App. Öffne in der Hauptinstanz von LiveContainer **Einstellungen → Add-ons**, damit LiveContainer den Ordner für UI-Add-ons anlegt.
+2. Öffne in LiveContainer **Tweaks → UIAddOns → + → Tweak importieren** und wähle `Quellen.dylib`. Die Erweiterung gehört in den [Ordner für UI-Add-ons](https://github.com/LiveContainer/LiveContainer/blob/527ea7ec64b4a2ac9de4016cc7d20969a32e81f1/LiveContainerSwiftUI/Models/LCAddOn.swift#L40-L57) der Hauptinstanz.
+3. Aktiviere die integrierte Quellenverwaltung und das Add-on in LiveContainer. Starte LiveContainer neu und blende bei Bedarf die Tabs **Quellen** und **Updates** ein.
+4. Über **Updates → Quellen in LiveContainer verwalten** kannst du neue Kataloge eintragen. Mit **Updates → Quellen prüfen** startest du den Vergleich.
+
+Die veröffentlichte Datei wurde für iOS auf arm64 gebaut. Ihr SHA-256-Prüfwert ist `070a1762b61d8fbe1a9737ebeea299a1937d55fa101c0e330ee17dbbd84c3611`.
 
 ## Eine App aktualisieren
 
