@@ -89,8 +89,8 @@ function setup({text='21:43',identifier='bell.slash.fill',kind='STUIStatusBarStr
     moved(v,()=>{})
     return {bar:next,clock:v}
   }
-  function flushAttach(){
-    for(const entry of queued.filter(t=>!t.delay)){queued.splice(queued.indexOf(entry),1);entry.fn()}
+  function flushAttach(delay=0){
+    for(const entry of queued.filter(t=>t.delay===delay)){queued.splice(queued.indexOf(entry),1);entry.fn()}
   }
   function tick(ms=1000){
     now+=ms
@@ -99,13 +99,14 @@ function setup({text='21:43',identifier='bell.slash.fill',kind='STUIStatusBarStr
     for(const t of queue)t.fn()
   }
   return {win,bar,bell,clock,button,buttons,face,clip,display,tap,tick,labels,switched,prefs,settings,registered,
-    timers,queued,fallbacks,calls,gesture,secondBar,flushAttach,setWidth:x=>secondsWidth=x,scans:()=>scans,lock:v=>{locked=v},ui,
+    timers,queued,fallbacks,calls,gesture,secondBar,flushAttach,notifyMove:()=>moved(clock,()=>{}),
+    setWidth:x=>secondsWidth=x,scans:()=>scans,lock:v=>{locked=v},ui,
     unrelated:()=>hook(ui('UIRefreshControl',{tag:17388043}),()=>calls.push('forward')),
     replace:()=>{clock.removeFromSuperview();const replacement=ui(kind,{text:'21:43',frame:[49,21,46,22]});bar.addSubview_(replacement);clocks.push(replacement);return replacement}}
 }
 
 test('Seconds stays in SpringBoard under its independent id and uses an independent receiver',()=>{
-  assert.equal(meta.id,'io.github.mattisklein.seconds.bar');assert.equal(meta.version,'0.3.0')
+  assert.equal(meta.id,'io.github.mattisklein.seconds.bar');assert.equal(meta.version,'0.3.1')
   assert.equal(meta.name,'Seconds');assert.equal(meta.app,undefined)
   assert.equal(meta.prefs.find(v=>v.key==='hideSilent').default,false)
   const a=setup()
@@ -212,9 +213,11 @@ test('ignores prominent, centered or hidden clocks, carrier, duration and non-cl
   for(const options of [
     {clockHidden:true},{rect:[171,22,47,19]},
     {ancestor:'CSProminentTimeView'},{ancestor:'SBFLockScreenDateView'},{text:'5G'},{text:'1.25 MB/s'},
-    {text:'17:99'},{text:'00:05:22'},{text:'24:01'},{rect:[30,124,44,20]}
+    {text:'17:99'},{text:'00:05:22'},{text:'24:01'},{rect:[30,124,44,20]},
+    {ancestor:'SBNotificationCenterView',rect:[30,120,180,80]},
+    {ancestor:'SBControlCenterView'},{ancestor:'SBUIPasscodeView'},{ancestor:'CSAlwaysOnView'}
   ]) assert.equal(setup(options).buttons().length,0,JSON.stringify(options))
-  for (const ancestor of ['CSCoverSheetView','SBLockScreenView']) {
+  for (const ancestor of ['CSCoverSheetView','SBLockScreenView','SBNotificationCenterView']) {
     const a=setup({ancestor})
     a.lock(true);a.tick()
     assert.deepEqual(a.labels(),[':08']);assert.equal(a.button().f.userInteractionEnabled,false)
@@ -294,6 +297,69 @@ test('overlapping clocks share visibility, attach without an entrance replay and
   assert.ok(a.buttons().every(v=>!v.children[0].f.hidden))
   c.bar.removeFromSuperview();a.tick()
   assert.equal(a.buttons().length,1)
+})
+test('a late notification shade clock joins the existing bar before the next second without replaying the entrance',()=>{
+  for(const initial of [{text:'--:--'},{text:''},{frame:[0,0,0,0]},{alpha:0}]){
+    const a=setup({ancestor:'SBNotificationCenterView'})
+    const original=a.button(), timer=a.queued[0], b=a.secondBar()
+    Object.assign(b.clock.f,initial)
+    a.flushAttach()
+    assert.deepEqual(a.buttons(),[original])
+    Object.assign(b.clock.f,{text:'21:43',frame:[49,21,46,22],alpha:1})
+    a.flushAttach(0.06)
+    assert.equal(a.buttons().length,2)
+    assert.equal(a.button(),original)
+    assert.ok(a.buttons().every(v=>v.f.accessibilityValue==='21:43:07' && !v.children[0].f.hidden && !v.children[0].animations.size))
+    a.flushAttach(0.24)
+    assert.deepEqual(a.queued,[timer])
+  }
+})
+test('the final layout check accepts a clock that needed both text and a nonzero frame',()=>{
+  const a=setup(), b=a.secondBar()
+  a.bar.removeFromSuperview()
+  Object.assign(b.clock.f,{text:'',frame:[0,0,0,0]})
+  a.flushAttach()
+  b.clock.f.text='21:44'
+  a.flushAttach(0.06)
+  assert.equal(a.buttons().length,0)
+  b.clock.f.frame=[49,21,46,22]
+  a.flushAttach(0.24)
+  assert.equal(a.button().f.accessibilityValue,'21:44:07')
+  assert.equal(a.clip().animations.size,0)
+})
+test('rapid attachment events coalesce and only the latest window retries the scan',()=>{
+  const a=setup(), timer=a.queued[0], start=a.scans()
+  for(let turn=0;turn<4;turn++){
+    for(let i=0;i<20;i++) a.notifyMove()
+    assert.equal(a.queued.filter(t=>t.delay===0).length,1)
+    a.flushAttach()
+    assert.equal(a.scans(),start+turn+1)
+  }
+  a.flushAttach(0.06);assert.equal(a.scans(),start+5)
+  a.flushAttach(0.24);assert.equal(a.scans(),start+6)
+  assert.deepEqual(a.queued,[timer])
+})
+test('delayed checks honor a manual choice and do not resurrect an old host after switching off and on',()=>{
+  const a=setup()
+  a.tap();a.tick(300)
+  const b=a.secondBar()
+  b.clock.f.text=''
+  a.flushAttach()
+  b.clock.f.text='21:43'
+  a.flushAttach(0.06);a.flushAttach(0.24)
+  assert.equal(a.buttons().length,2)
+  assert.ok(a.buttons().every(v=>v.children[0].f.hidden))
+  a.notifyMove()
+  a.switched(false)
+  const before=a.scans()
+  a.flushAttach(0.06)
+  assert.equal(a.scans(),before);assert.equal(a.buttons().length,0)
+  a.switched(true)
+  assert.equal(a.scans(),before+1)
+  a.notifyMove()
+  a.flushAttach();a.flushAttach(0.06);a.flushAttach(0.24)
+  assert.equal(a.scans(),before+4)
+  assert.equal(a.buttons().length,2)
 })
 test('no room, temporarily missing text or measured width, and controller replacement never reset a choice',()=>{
   const a=setup()

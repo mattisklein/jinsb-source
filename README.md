@@ -17,7 +17,7 @@ Zieh die Liste unter **Sources** nach unten, um nach Aktualisierungen zu suchen.
 | Tweak | Version | Paket-ID |
 | --- | --- | --- |
 | <img src="tweaks/OrbitDock/icon.png" width="32" alt=""> [OrbitDock](tweaks/OrbitDock) | 0.1.1 | `io.github.mattisklein.orbitdock` |
-| <img src="tweaks/Sekundentipp/icon.png" width="32" alt=""> [Seconds](tweaks/Sekundentipp) | 0.3.0 | `io.github.mattisklein.seconds.bar` |
+| <img src="tweaks/Sekundentipp/icon.png" width="32" alt=""> [Seconds](tweaks/Sekundentipp) | 0.3.1 | `io.github.mattisklein.seconds.bar` |
 
 ## System-Tweaks
 
@@ -34,7 +34,7 @@ Im Bearbeitungsmodus siehst du alle Apps auf einmal. **Bevor du OrbitDock oder J
 
 ### Seconds
 
-Die Sekunden sind bei jedem Start von Seconds sichtbar. Ein kurzer Tipp auf die Uhr blendet sie aus oder wieder ein. Wischen, App-Wechsel und Sperren ändern diese Auswahl nicht. Für ein Update von 0.2.2 die Quelle aktualisieren, in JinSB das Update installieren und bei einem Hinweis auf eine noch geladene Version die laufende JinSB-Sitzung neu starten. Wer noch eine ältere Ausgabe mit anderer Paket-ID hat, sollte diese vorher deaktivieren.
+Die Sekunden sind bei jedem Start von Seconds sichtbar. Ein kurzer Tipp auf die Uhr blendet sie aus oder wieder ein. Wischen, App-Wechsel und Sperren ändern diese Auswahl nicht. Die Statusuhr der Mitteilungszentrale wird ebenfalls berücksichtigt. Falls iOS den Text oder das Layout während des Übergangs erst später bereitstellt, prüft Seconds nach 60 und 240 Millisekunden noch einmal nach. Für ein Update die Quelle aktualisieren, in JinSB das Update installieren und bei einem Hinweis auf eine noch geladene Version die laufende JinSB-Sitzung neu starten. Wer noch eine ältere Ausgabe mit anderer Paket-ID hat, sollte diese vorher deaktivieren.
 
 Seconds erhält Schrift und Größe der Uhr. Das Nachbarsymbol rückt bei Bedarf zur Seite. Ein erkanntes Stumm-Symbol lässt sich ausblenden. Die Animation beim Tippen kannst du abschalten. Der Tweak ergänzt die sichtbare kleine Statusuhr von SpringBoard, sofern der Platz reicht. Er zeichnet keine Uhr über Vollbild-Apps oder die große Sperrbildschirmuhr.
 

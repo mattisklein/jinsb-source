@@ -1,4 +1,4 @@
-// Seconds 0.3.0 · append a separately measured seconds run to the real clock.
+// Seconds 0.3.1 · append a separately measured seconds run to the real clock.
 // Never rewrite, hide or scale the original time. No frame or constraint edits
 // to either native view. Temporary visual offsets expire on their own.
 (() => {
@@ -15,7 +15,7 @@
   const valid=r=>Array.isArray(r) && r.length===4 && r.every(Number.isFinite) && r[2]>0 && r[3]>0;
   // User choice is independent of whether the current host can draw it.
   let active=true, seconds=true, serial=0;
-  let pending=false, refreshing=false, lastTap=-Infinity;
+  let pending=false, layoutSerial=0, refreshing=false, lastTap=-Infinity;
   const slots=[];
   let lastIssue='';
   function note(issue) {
@@ -65,7 +65,7 @@
     const [, ,W,H]=win.bounds(), rect=v.convertRect_toView_(v.bounds(),win);
     if (!Array.isArray(rect) || !rect.every(Number.isFinite)) return null;
     const [x,y,w,h]=rect;
-    // A small left status clock can also be present above the cover sheet.
+    // A small left status clock can also be present above Notification Center.
     // The two allowed status string classes and these narrow bounds exclude
     // the prominent lock-screen date and time, timers and right indicators.
     if (!(W>=260 && x>=0 && x+w/2<W*0.34 && y>=-1 && y+h<=Math.min(H+1,95) &&
@@ -76,7 +76,7 @@
       // A host fading between the launcher and an app carries its own clock
       // and the appended digits together. Prepare the incoming host even
       // before its parent window fades in. Never escape a hidden ancestor.
-      if (/ProminentTime|LockScreenDate|ControlCenter|NotificationCenter|AlwaysOn|Passcode/i.test(nameOf(p))) return null;
+      if (/ProminentTime|LockScreenDate|ControlCenter|AlwaysOn|Passcode/i.test(nameOf(p))) return null;
       if (!same(p,v)) {
         if (!p.isUserInteractionEnabled()) host=null;
         else if (!host && !occluded) host=p;
@@ -457,12 +457,17 @@
   function changed() {
     if (pending || !active) return;
     pending=true;
-    // Wait until UIKit attaches siblings and updates their layout, without
-    // waiting for the next 1 Hz tick or replaying an entrance animation.
-    after(0,()=>{
-      pending=false;
-      if (active) update();
-    });
+    // A new bar may start with placeholder text, a zero frame or zero opacity.
+    // Coalesce this run loop and let only the latest window change retry.
+    // Keep these probes independent of the second-aligned clock timer.
+    const id=++layoutSerial;
+    for (const delay of [0,0.06,0.24]) {
+      after(delay,()=>{
+        if (!active || id!==layoutSerial) return;
+        if (delay===0) pending=false;
+        update(false);
+      });
+    }
   }
   function tapped(slot) {
     const now=Date.now();
@@ -482,7 +487,7 @@
   onSwitch(on=>{
     if (active===!!on) return;
     active=!!on;
-    if (!active) {++serial;clear();return;}
+    if (!active) {++serial;++layoutSerial;pending=false;clear();return;}
     seconds=true;lastTap=-Infinity;
     update();schedule();
   });

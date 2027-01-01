@@ -1,7 +1,7 @@
 {
   "id": "io.github.mattisklein.seconds.bar",
   "name": "Seconds",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": "mattisklein",
   "section": "Status Bar",
   "description": "Sekunden erscheinen automatisch neben der Originaluhr. Tippe auf die Uhr, um sie aus- oder wieder einzublenden. Wischen, App-Wechsel und Sperren behalten deine Auswahl bei.",
